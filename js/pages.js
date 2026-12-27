@@ -2,9 +2,9 @@
 export const LEARN = ['about', 'families', 'label', 'making-of', 'index-az'];
 
 export const PAGES = {
-  about: { title: 'A shop for things that do not exist', nav: 'About the concept', lead: 'CerulixLabs is a storefront design study. The brand is a sketch, the compounds are invented, and every vial was made in 3D.', pic: 'pair', body: `
+  about: { title: 'A shop where nothing is for sale', nav: 'About the concept', lead: 'CerulixLabs is a storefront design study. The brand is a sketch, most of the names are invented, and every vial was made in 3D.', pic: 'pair', body: `
     <h2>What is real</h2><p>The design. The filters, search, cart, offer and page layouts all work, so you can judge how a catalog like this feels to use.</p>
-    <h2>What is not</h2><p>Everything on the shelf. The names mean nothing, the powders are pixels, and there is no stock, no lab and no checkout.</p>` },
+    <h2>What is not</h2><p>The stock. A few names, such as GHK-Cu and BAC water, belong to real products, but the vials are 3D pictures, and there is no lab and no checkout.</p>` },
   families: { title: 'Five families, five caps', nav: 'The five families', lead: 'Color does the sorting, so you can find a shelf before you read a word.', body: `
     <h2>Structural, in clay</h2><p>Heavy names with hard consonants, such as <a href="#brenolith">Brenolith</a> and <a href="#marrowyn">Marrowyn</a>.</p>
     <h2>Cellular, in mist</h2><p>Cool and watery. <a href="#cyrenth">Cyrenth</a> has the blue powder to match.</p>
@@ -17,14 +17,14 @@ export const PAGES = {
     <h2>Glass and metal</h2><p>The vial is one curve spun around its center, then given real glass thickness. The collar is brushed metal and the cap is satin plastic.</p>
     <h2>Light</h2><p>Product shots use one large soft light and one narrow one, which draws the long highlight down the shoulder. The wide shots add a low sun shining past modeled leaves.</p>
     <h2>Color</h2><p>The block, wall and cap all come from the family color, mixed with different amounts of warm gray so the page stays calm.</p>` },
-  'index-az': { title: 'Every name, A to Z', nav: 'Name index', lead: 'All 32 inventions with their families.', body: '' },
+  'index-az': { title: 'Every name, A to Z', nav: 'Name index', lead: 'All 32 names with their families.', body: '' },
   faq: { title: 'Common questions', nav: 'FAQ', lead: 'The short answers.', faq: [
-    ['Can I buy these?', 'No. This is a design concept. The products are fictional and checkout is switched off.'],
-    ['Are any of the names real compounds?', 'They were invented for this page. If one ever turns out to match something real, it is a coincidence and has nothing to do with it.'],
+    ['Can I buy these?', 'No. This is a design concept. Nothing is for sale and checkout is switched off.'],
+    ['Are any of the names real compounds?', 'A few are. GHK-Cu and BAC water, for example, are names of real products. Most of the rest were invented for this page. Nothing here is information about what any of them does or how to use it.'],
     ['How does buy one, get one work here?', 'Add any eligible vial to the cart and a matching one appears beside it for free. It repeats on every pair. Blends are left out. It is there to show how the offer would look and behave.'],
     ['Does anything I type get sent?', 'No. The forms check what you wrote and then stop. Your cart and saved items stay in this browser.'] ] },
   privacy: { title: 'Privacy', nav: 'Privacy', lead: 'This page keeps very little, and sends nothing.', body: `
     <p>Your cart, your saved items and whether you closed the notice bar are kept in this browser’s local storage. Clear your browser data to remove them.</p><p>There are no accounts, no payments and no advertising or analytics cookies.</p>` },
   disclaimer: { title: 'Design concept', nav: 'Disclaimer', lead: 'What this site is, and what it is not.', body: `
-    <p>CerulixLabs is a fictional brand made as a design exercise. The products, names, sizes, prices and offers are invented. Nothing shown here exists, is for sale, or should be read as describing any real drug, supplement or chemical.</p>` },
+    <p>CerulixLabs is a fictional brand made as a design exercise. The prices and offers are made up, and so are most of the names. A few names, such as GHK-Cu and BAC water, belong to real products. Nothing shown here is for sale, and nothing here should be read as information or advice about any real drug, supplement or chemical.</p>` },
 };

@@ -1,4 +1,4 @@
-/* The whole range lives here. This is a design concept: every compound below is invented.
+/* The whole range lives here. This is a design concept: nothing below is for sale.
    sizes: [label, price, inStock]   glass: clear | amber   powder: color of the powder
    After adding a product, re-run tools/render to create its photo.                    */
 
@@ -19,7 +19,7 @@ export const PRODUCTS = [
   p('cyrenth', 'GHK-cu', 'Copper Compound', 'cellular', 'clear', '#8fb0bf', [['100mg', 68]], 'A pale blue powder under a mist cap, drawn to look like sea ice in a jar.', { pick: true }),
   p('cx-amara', 'BAC Water', 'Reconstitution Solution', 'structural', 'clear', W, [['10ml', 78]], 'Two letters, a hyphen and a soft landing. Cx-Amara exists because the label needed a name with a gap in it.'),
   p('sylphane', 'Sylphane', 'Whisper chain compound', 'signal', 'clear', W, [['10mg', 48]], 'The lightest name in the catalog, set in the lightest italic.'),
-  p('talvex-blend', 'Talvex Blend', 'Four part lattice blend', 'structural', 'clear', '#b9a4a0', [['50mg/10mg', 138]], 'Four inventions in one vial. It has the longest label in the range, which is exactly why it is here.', { parts: 'CX-3R + BAC Water + Brenolith + Kestrine', bogo: false }),
+  p('talvex-blend', 'Talvex Blend', 'Four part lattice blend', 'structural', 'clear', '#b9a4a0', [['50mg/10mg', 138]], 'Four names in one vial. It has the longest label in the range, which is exactly why it is here.', { parts: 'CX-3R + BAC Water + Brenolith + Kestrine', bogo: false }),
   p('ondraxis', 'Ondraxis', 'Deep current coenzyme', 'cellular', 'amber', '#e2c79a', [['1000mg', 172]], 'Amber glass, a cool cap and one big round number.'),
   p('emberwyn-duo', 'Emberwyn Duo', 'Paired motion blend', 'kinetic', 'clear', W, [['10mg/10mg', 94]], 'A matched pair, poured in equal parts. Neither half is real.', { parts: 'Embrith + Ferrowyn', pick: true, bogo: false }),
   p('embrith', 'Embrith', 'Quick turning compound', 'kinetic', 'clear', W, [['10mg', 94]], 'Warm, compact and a little impatient. The oat cap suits it.'),
@@ -43,7 +43,7 @@ export const PRODUCTS = [
   p('marrowyn', 'Marrowyn', 'Inner frame compound', 'structural', 'clear', W, [['10mg', 39]], 'A name with some weight in the middle.', { pick: true }),
   p('ferrowyn', 'Ferrowyn', 'Copper toned compound', 'kinetic', 'amber', '#c08a5a', [['10mg', 44]], 'Rust colored powder in amber glass, the warmest photo in the set.'),
   p('thessal-n', 'Thessal N', 'Northern chain compound', 'signal', 'clear', W, [['10mg', 55]], 'The N stands for nothing. It looked good at the end.'),
-  p('zephrine-9', 'Zephrine-9', 'Ninth wind compound', 'kinetic', 'clear', W, [['10mg', 66]], 'All breath, no substance, which is true of the whole range.', { pick: true }),
+  p('zephrine-9', 'Zephrine-9', 'Ninth wind compound', 'kinetic', 'clear', W, [['10mg', 66]], 'All breath, no substance, like the wind it is named for.', { pick: true }),
   p('vael-12', 'Vael-12', 'Long count compound', 'cellular', 'clear', W, [['10mg', 214]], 'The most expensive thing here that does not exist.'),
   p('willowen', 'Willowen', 'Bending chain compound', 'signal', 'clear', W, [['10mg', 55]], 'Bends, does not break. An easy name to say twice.'),
   p('pallorine', 'Pallorine', 'Last light compound', 'rhythm', 'clear', W, [['10mg', 74, false]], 'Shown as sold out so the design has a sold out state to show.', { pick: true }),
