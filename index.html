@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CerulixLabs storefront concept</title>
+<meta name="claude:search" content="A storefront design concept for a fictional brand of glass vials. Visitors filter and search 32 invented products by color family, save favorites, open product pages and try a buy one get one cart. Checkout is switched off and nothing is for sale. Neutral stone, clay and sage look with 3D rendered vials. Also known as an ecommerce mockup or landing page concept.">
+<meta name="robots" content="noindex">
+<meta name="description" content="A storefront design concept with 32 fictional vials in five color families. Nothing is for sale.">
+<meta name="theme-color" content="#f6f5f2">
+<meta property="og:title" content="CerulixLabs storefront concept">
+<meta property="og:description" content="The quiet side of science. A storefront design concept. Products are fictional and nothing is for sale.">
+<meta property="og:image" content="img/og.jpg">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/familjen-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<a class="skip" href="#shop">Skip to products</a>
+<div class="promo" id="promo">
+  <p id="announcement"></p>
+  <div class="marquee" id="marquee"></div>
+</div>
+<p class="notice" id="notice"></p>
+<div class="spectrum" aria-hidden="true"></div>
+<header>
+  <a class="logo" href="#shop" aria-label="CerulixLabs home" data-mark></a>
+  <nav aria-label="Main">
+    <a href="#shop">Shop</a>
+    <div class="menu"><button type="button" id="learnBtn" aria-expanded="false" aria-controls="learnMenu">Learn <svg><use href="#i-down"/></svg></button><div id="learnMenu" hidden></div></div>
+    <a href="#wholesale">Wholesale</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <div class="tools">
+    <button class="round" type="button" id="searchBtn" aria-label="Search products"><svg><use href="#i-search"/></svg></button>
+    <button class="round" type="button" id="bagBtn" aria-label="Open cart"><svg><use href="#i-bag"/></svg><b id="bagCount" hidden></b></button>
+    <a class="pill" href="#saved" aria-label="Saved products"><svg><use href="#i-heart"/></svg><span>Saved</span><b id="savedCount" hidden></b></a>
+  </div>
+</header>
+<main id="view" tabindex="-1"><noscript><p style="padding:40px;text-align:center">This shop needs JavaScript to show its products.</p></noscript></main>
+<footer id="footer"></footer>
+<button class="fab" type="button" id="finderBtn" aria-label="Find a vial"><svg><use href="#i-chat"/></svg><span>Find a vial</span></button>
+<div class="storage" id="storage" hidden><p>Your cart and saved items are kept in this browser. No tracking cookies. See <a href="#privacy">Privacy</a>.</p><button type="button" id="storageOk">Got it</button></div>
+
+<dialog id="bag" class="drawer" aria-labelledby="bagTitle"></dialog>
+<dialog id="finder" class="finder" aria-labelledby="finderTitle"></dialog>
+<p id="live" class="sr" role="status"></p>
+<p id="toast" class="toast" aria-hidden="true"></p>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+<symbol id="i-bag" viewBox="0 0 24 24"><path d="M2.500 4h2.700l2.300 11.500h10.300L20 7.500H6"/><circle cx="8.700" cy="19.500" r="1.200"/><circle cx="16.700" cy="19.500" r="1.200"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20S4 15 4 9.200A4.200 4.200 0 0 1 12 7.400 4.200 4.200 0 0 1 20 9.200C20 15 12 20 12 20z"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M12 4a8 8 0 0 1 0 16H4l2-3A8 8 0 0 1 12 4z"/></symbol>
+<symbol id="i-truck" viewBox="0 0 24 24"><path d="M3 6h11v11H3zM14 10h4l3 3v4h-7z"/><circle cx="7.500" cy="17.500" r="2"/><circle cx="17" cy="17.500" r="2"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM9 11h6M9 15h6"/></symbol>
+<symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3s6 6.500 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11z"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9m4 0h3M4 17h3m4 0h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8.500v.1"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></symbol>
+</defs></svg>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
