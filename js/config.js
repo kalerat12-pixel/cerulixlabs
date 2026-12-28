@@ -14,10 +14,10 @@ export const CONFIG = {
   checkout: {
     paymentUrl: '',   // hosted payment page, https only. May contain {order}, {total}, {cents} and {email}.
     webhookUrl: '',   // https address that receives each order as JSON, before the customer goes to pay
-    orderEmail: '',   // used when there is no webhook, or when the webhook cannot be reached
+    orderEmail: 'hello@cerulixlabs.com',   // used when there is no webhook, or when the webhook cannot be reached
   },
   // Contact and wholesale forms. Leave both empty and the forms say that nothing was sent.
-  forms: { webhookUrl: '', email: '' },
+  forms: { webhookUrl: '', email: 'hello@cerulixlabs.com' },
 
   /* Customer accounts, in the Supabase project "cerulixlabs". The publishable key is meant to be public.
      Never put the service_role or secret key here. To go back to test accounts kept in your own browser,
@@ -30,7 +30,7 @@ export const CONFIG = {
   // Shown on the legal pages. Fill these in, have the pages reviewed, then set `draft` to false.
   legal: {
     draft: true, updated: 'December 28, 2026',
-    business: '', address: '', email: '', state: '',
+    business: '', address: '', email: 'hello@cerulixlabs.com', state: '',
     handling: '1 to 3 business days', transit: '3 to 7 business days', returnDays: 30, refundDays: 10,
   },
 };
