@@ -63,8 +63,8 @@ function shop() {
     ${live ? '<a class="badge" href="#offer"><span>Buy 1,<br>Get 1<br>FREE</span></a>' : ''}
     <div class="copy"><h1 id="heroTitle"><span>${CONFIG.slogan[0]}</span> ${CONFIG.slogan[1]}</h1>
       <div class="sub"><p class="lead">Cerulix Hydrating Barrier Serum, 30 ml.</p>
-      <p class="fine">${live ? `Same product, same size. Through ${store.offerEndsText()}.` : 'Apply 2 to 3 drops to clean skin.'}</p>
-      <ul class="trust"><li>${icon('drop')}Clear Or<br>Amber Glass</li><li>${icon('list')}Five Cap<br>Colors</li><li>${icon('info')}For External<br>Use Only</li></ul></div></div>
+      ${live ? `<p class="fine">Same product, same size. Through ${store.offerEndsText()}.</p>` : ''}
+      <ul class="trust"><li>${icon('info')}For External<br>Use Only</li></ul></div></div>
   </section>
   <section class="shop" aria-labelledby="shopTitle">
     <div class="shophead">
