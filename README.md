@@ -21,7 +21,7 @@ Checkout is in test mode: nothing is sent and nobody is charged. It goes live wh
 Before you announce it:
 
 - Fill in `legal` in `js/config.js`, have the legal pages reviewed, then set `draft: false`.
-- Set `offer.active` to `false` unless you want to give a free serum with every one sold.
+- Buy one, get one is off. Set `offer.active` to `true` only if you want to give a free serum with every one sold.
 - Place one real order yourself and check that it arrives.
 - Compare the amount paid with the order before you ship. Prices on a static page can be altered in the browser.
 

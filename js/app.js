@@ -249,6 +249,7 @@ function render(id) {
 function route() {
   let id = decodeURIComponentSafe(location.hash.slice(1)) || 'shop';
   if (!store.bySlug.has(id) && !Object.hasOwn(routes, id) && !Object.hasOwn(PAGES, id)) id = 'shop';
+  if (id === 'offer' && !store.offerLive()) id = 'shop';
   bagEl.close(); finder.close(); closeMenu(); if (!keepOpen()) closeAuth();
   if (id === current) { scrollTo(0, 0); return; }
   const first = current === null; if (!first) scrolls[current] = route.y ?? 0;

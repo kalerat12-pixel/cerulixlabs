@@ -23,7 +23,7 @@ export const PAGES = {
   faq: { title: 'Common questions', nav: 'FAQ', lead: 'The short answers.', faq: [
     ['What can I order?', 'Cerulix Hydrating Barrier Serum. Items marked “Placeholder” are not for sale.'],
     ['How do I use the serum?', 'Apply 2 to 3 drops to clean skin. It is for external use only. Try a small area first, and stop if your skin gets irritated.'],
-    ['How does buy one, get one work?', `Add an eligible product to the cart and a matching one appears beside it for free. It repeats on every pair.`],
+    ...(CONFIG.offer.active ? [['How does buy one, get one work?', 'Add an eligible product to the cart and a matching one appears beside it for free. It repeats on every pair.']] : []),
     ['Do I need an account?', 'No, you can check out as a guest. With an account we fill in your saved address, and you can see your past orders.'],
     ['How do I pay?', 'You fill in your details here, then enter your card on our payment provider’s own page. We never see your card number.'],
     ['Where do you ship?', `Within the United States. See the <a href="#shipping">shipping policy</a>.`] ] },
@@ -52,7 +52,7 @@ export const PAGES = {
   refunds: { title: 'Refund policy', nav: 'Refund policy', lead: 'What you can return, and how you get your money back.', body: `
     <h2>Returns</h2><p>You can return unopened products within ${L.returnDays} days of delivery. For hygiene reasons we cannot take back opened skincare, unless it is faulty or caused a reaction.</p>
     <h2>Faulty products and reactions</h2><p>If a product arrives damaged, is not what you ordered, or irritates your skin, stop using it and contact us. We will replace it or refund you.</p>
-    <h2>How to return</h2><p>Write to us with your order number before you send anything, and we will tell you where to send it. Free items from an offer must come back with the paid item.</p>
+    <h2>How to return</h2><p>Write to us with your order number before you send anything, and we will tell you where to send it.${CONFIG.offer.active ? ' Free items from an offer must come back with the paid item.' : ''}</p>
     <h2>Refunds</h2><p>We refund the original payment method within ${L.refundDays} business days of getting the return. Your bank may take a few more days to show it.</p>
     <h2>Cancellations</h2><p>You can cancel for a full refund any time before your order ships.</p>${contact}` },
   disclaimer: { title: 'Product disclaimer', nav: 'Product disclaimer', lead: 'Our products are cosmetics for the skin.', body: `

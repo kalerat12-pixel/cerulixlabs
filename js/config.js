@@ -4,9 +4,9 @@ export const CONFIG = {
   slogan: ['The quiet side', 'of science'],   // home page headline (two lines) and footer
   announcement: 'Free shipping on every order, for a limited time. No minimum, no code.',
 
-  // Buy one, get one. Switches itself off everywhere the day after `ends`.
+  // Buy one, get one. Off. Set `active` to true to bring it back everywhere until the day after `ends`.
   // To exclude a product, set `bogo: false` on it in catalog.js.
-  offer: { active: true, ends: '2027-01-15' },
+  offer: { active: false, ends: '2027-01-15' },
   payments: ['Visa', 'Mastercard', 'American Express', 'Discover'],
 
   /* Checkout. It stays in test mode (nothing sent, nothing charged) until paymentUrl is set, webhookUrl or
