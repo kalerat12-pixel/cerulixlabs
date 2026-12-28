@@ -1,5 +1,5 @@
 import { PRODUCTS } from './catalog.js';
-import { CONFIG } from './config.js?v=2';
+import { CONFIG } from './config.js?v=3';
 
 export const MAX_QTY = 10;
 export const bySlug = new Map(PRODUCTS.map(p => [p.slug, p]));
@@ -31,9 +31,21 @@ let bag = (Array.isArray(savedBag) ? savedBag : [])
 const savedList = read('cerulix.saved', []);
 let saved = (Array.isArray(savedList) ? savedList : []).filter(s => bySlug.has(s));
 
+/* ---- discount code: the browser keeps the code that was typed, the percent always comes from config.js ---- */
+const savedCode = read('cerulix.code', null);
+let entered = typeof savedCode?.code === 'string' && typeof savedCode.key === 'string' ? savedCode : null;
+const percentFor = key => Object.hasOwn(CONFIG.codes ?? {}, key) ? CONFIG.codes[key] : 0;
+export async function applyCode(text) {
+  const code = text.trim().toUpperCase().slice(0, 40), bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('cerulix:' + code));
+  const key = [...new Uint8Array(bytes)].map(b => b.toString(16).padStart(2, '0')).join('');
+  if (!percentFor(key)) return false;
+  entered = { code, key }; changed(); return true;
+}
+export function removeCode() { entered = null; changed(); }
+
 const listeners = new Set();
 export const subscribe = fn => listeners.add(fn);
-const changed = () => { write('cerulix.bag', bag); write('cerulix.saved', saved); listeners.forEach(fn => fn()); };
+const changed = () => { write('cerulix.bag', bag); write('cerulix.saved', saved); write('cerulix.code', entered); listeners.forEach(fn => fn()); };
 
 export function add(slug, size, qty = 1) {
   if (!canBuy(slug, size)) return false;
@@ -46,7 +58,7 @@ export function setQty(slug, size, qty) {
   else { const line = bag.find(l => l.slug === slug && l.size === size); if (line) line.qty = clampQty(qty); }
   changed();
 }
-export function clearBag() { bag = []; changed(); }
+export function clearBag() { bag = []; entered = null; changed(); }
 export const isSaved = slug => saved.includes(slug);
 export const savedItems = () => saved.map(s => bySlug.get(s));
 export function toggleSaved(slug) { saved = isSaved(slug) ? saved.filter(s => s !== slug) : [...saved, slug]; changed(); return isSaved(slug); }
@@ -57,8 +69,10 @@ export function summary() {
     return { ...l, product, price, free, total: price * l.qty, value: price * free };
   });
   const sum = key => lines.reduce((n, l) => n + l[key], 0);
-  const subtotal = sum('total'), shipping = shippingFor(subtotal);
-  return { lines, bottles: sum('qty') + sum('free'), subtotal, shipping, total: Math.round((subtotal + shipping) * 100) / 100, savings: sum('value') };
+  const cents = n => Math.round(n * 100) / 100;
+  const subtotal = sum('total'), percent = entered ? percentFor(entered.key) : 0, discount = cents(subtotal * percent / 100);
+  const shipping = shippingFor(subtotal);   // decided before the discount, so a code never takes free shipping away
+  return { lines, bottles: sum('qty') + sum('free'), subtotal, discount, percent, code: percent ? entered.code : '', shipping, total: cents(subtotal - discount + shipping), savings: sum('value') };
 }
 
 export const isOfAge = () => read('cerulix.age', 0) >= CONFIG.ageGate.minimum;

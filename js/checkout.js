@@ -1,9 +1,9 @@
 /* Checkout: collect the order, save it (webhook, or email as the fallback), then go to the hosted payment page.
    Card details are never typed into this site.                                                               */
-import { CONFIG } from './config.js?v=2';
+import { CONFIG } from './config.js?v=3';
 import * as store from './store.js';
 import * as auth from './auth.js';
-import { $, $$, esc, usd, totalsHtml, photo, httpsUrl, mailto, postJson } from './util.js?v=2';
+import { $, $$, esc, usd, totalsHtml, codeHtml, photo, httpsUrl, mailto, postJson } from './util.js?v=3';
 
 const DRAFT = 'cerulix.checkout', PENDING = 'cerulix.order';
 const STATES = 'AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split(' ');
@@ -40,12 +40,14 @@ export const input = ([id, label, type, auto], p = 'co') => `<div class="f f-${i
   : `<input id="${p}-${id}" name="${id}" type="${type}" autocomplete="${auto}" maxlength="200" aria-describedby="${p}-e-${id}" ${id === 'zip' ? 'inputmode="numeric"' : ''}>`}<p class="err" id="${p}-e-${id}"></p></div>`;
 
 const summaryHtml = ({ lines, ...sums }) => `<ul class="lines">${lines.map(l => `<li><img src="${photo(l.product)}" alt="" width="800" height="900"><div><h3>${l.product.name}</h3><p>${l.size} · ${usd(l.price)} × ${l.qty}</p>${l.free ? `<p class="gift"><b>+${l.free} free</b> to match</p>` : ''}</div><b>${usd(l.total)}</b></li>`).join('')}</ul>
-  <div class="sum">${totalsHtml(sums, CONFIG.shipping.freeOver)}<p class="fine">Any sales tax is shown on the payment page.</p></div>`;
+  <div class="sum">${codeHtml(sums, 'co')}${totalsHtml(sums, CONFIG.shipping.freeOver)}<p class="fine">Any sales tax is shown on the payment page.</p></div>`;
 
 const newId = () => 'CX-' + [...crypto.getRandomValues(new Uint8Array(5))].map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
 function buildOrder(d, test) {
-  const { lines, shipping, total, savings } = store.summary();
+  const { lines, discount, percent, code, shipping, total, savings } = store.summary();
   const items = lines.map(l => ({ slug: l.slug, name: l.product.name, size: l.size, unitPrice: l.price, quantity: l.qty, freeQuantity: l.free, lineTotal: l.total }));
+  // The discount is saved as a line of its own, with no slug and no quantity, so it is never counted as a product.
+  if (discount) items.push({ name: `Discount code ${code} (${percent}% off)`, quantity: 0, lineTotal: -discount });
   // The same cart and details keep the same order number, so a second try is not a second order.
   const key = JSON.stringify([items, d]), before = session.get(PENDING);
   const id = before?.key === key ? before.id : newId();
@@ -53,7 +55,7 @@ function buildOrder(d, test) {
   const { terms, ...customer } = d;
   return { id, placedAt: new Date().toISOString(), currency: 'USD', items, freeItemsValue: savings, shipping, total, customer: { ...customer, country: 'US' }, termsAccepted: terms, termsVersion: CONFIG.legal.updated, status: 'awaiting payment' };
 }
-const asText = o => [`Order ${o.id}`, `Placed ${o.placedAt}`, '', ...o.items.map(i => `${i.quantity} x ${i.name}, ${i.size}, ${usd(i.lineTotal)}${i.freeQuantity ? ` (+${i.freeQuantity} free)` : ''}`), '', `Shipping: ${o.shipping ? usd(o.shipping) : 'free'}`, `Total: ${usd(o.total)}`, '',
+const asText = o => [`Order ${o.id}`, `Placed ${o.placedAt}`, '', ...o.items.map(i => !i.quantity ? `${i.name}: ${usd(i.lineTotal)}` : `${i.quantity} x ${i.name}, ${i.size}, ${usd(i.lineTotal)}${i.freeQuantity ? ` (+${i.freeQuantity} free)` : ''}`), '', `Shipping: ${o.shipping ? usd(o.shipping) : 'free'}`, `Total: ${usd(o.total)}`, '',
   ...[o.customer.name, o.customer.email, o.customer.phone, o.customer.address1, o.customer.address2, `${o.customer.city}, ${o.customer.state} ${o.customer.zip}`].filter(Boolean), '', 'Accepted the terms and conditions: yes'].join('\n');
 const payLink = o => httpsUrl(CONFIG.checkout.paymentUrl.replace(/\{(order|total|cents|email)\}/g, (_, k) =>
   encodeURIComponent({ order: o.id, total: o.total.toFixed(2), cents: Math.round(o.total * 100), email: o.customer.email }[k])));
@@ -74,6 +76,7 @@ export function checkout(view) {
   const sum = store.summary();
   if (!sum.lines.length) { view.innerHTML = `<section class="shop solo"><div class="empty"><h1>Your cart is empty</h1><p>Add something before you check out.</p><a class="btn slim" href="#shop">Browse the collection</a></div></section>`; return; }
   const left = todo(sum.lines), test = left.length > 0, u = auth.user();
+  const ticked = ['terms', 'remember'].filter(n => $('#coForm')?.elements[n]?.checked);   // kept when the cart changes on this page
   if (test) console.info('Checkout is in test mode. Still to do:\n- ' + left.join('\n- '));
   view.innerHTML = `<section class="checkout"><div class="cohead"><h1>Checkout</h1>${test ? `<p class="draft" id="testNote"><b>We are not taking orders yet.</b> This checkout is in test mode. ${u ? 'No order is placed and no card is charged. A test order is added to your account history.' : 'Nothing you enter is sent, and no card is charged.'}</p>` : ''}
       ${u ? `<p class="who" id="coWho"><span>Signed in as <b>${esc(u.email)}</b></span><a href="#account">My account</a></p>` : auth.mode === 'off' ? '' : '<p class="who"><span>Have an account?</span><button type="button" class="link" data-auth="in">Sign in</button><button type="button" class="link" data-auth="up">Create an account</button><span>or carry on as a guest.</span></p>'}</div>
@@ -84,6 +87,7 @@ export function checkout(view) {
     <aside aria-labelledby="coSum"><h2 id="coSum">Order summary</h2>${summaryHtml(sum)}<p class="fine"><a href="#shop">Keep shopping</a></p></aside></section>`;
 
   const form = $('#coForm'), draft = session.get(DRAFT) ?? {}, msg = $('#coMsg'), button = $('#coPay');
+  ticked.forEach(n => { if (form.elements[n]) form.elements[n].checked = true; });
   FIELDS.forEach(([id]) => { if (typeof draft[id] === 'string') form.elements[id].value = draft[id]; });
   if (u) auth.getProfile().then(p => {
     if (!form.isConnected) return; const el = form.elements;

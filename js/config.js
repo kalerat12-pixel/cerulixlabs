@@ -7,6 +7,12 @@ export const CONFIG = {
   // Every order pays `fee`, unless its products come to more than `freeOver`. If you change these, change the announcement too.
   shipping: { fee: 7.95, freeOver: 150 },
 
+  // Discount codes, as a percent off the products. Only a scrambled form is kept here, because this file is public:
+  // it is the SHA-256 of 'cerulix:' followed by the code in capitals. Delete a line to switch that code off.
+  codes: {
+    '67bc152baa4b65019ebcffd4b025114178ed0c296dd50f053fd1b8d26db7999f': 20,
+  },
+
   // Buy one, get one. Off. Set `active` to true to bring it back everywhere until the day after `ends`.
   // To exclude a product, set `bogo: false` on it in catalog.js.
   offer: { active: false, ends: '2027-01-15' },

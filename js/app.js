@@ -1,9 +1,9 @@
-// ?v=2 makes browsers fetch these files again instead of mixing an old saved copy with new code. Raise it when their exports change.
+// ?v=3 makes browsers fetch these files again instead of mixing an old saved copy with new code. Raise it when their exports change.
 import { CATEGORIES, PRODUCTS } from './catalog.js';
-import { CONFIG } from './config.js?v=2';
+import { CONFIG } from './config.js?v=3';
 import { PAGES, LEARN, LEGAL } from './pages.js';
 import * as store from './store.js';
-import { $, $$, esc, usd, usdShort, totalsHtml, icon, photo, httpsUrl, mailto, postJson } from './util.js?v=2';
+import { $, $$, esc, usd, usdShort, totalsHtml, codeHtml, icon, photo, httpsUrl, mailto, postJson } from './util.js?v=3';
 import { checkout, received, forgetDraft } from './checkout.js';
 import * as auth from './auth.js';
 import { countVisit } from './visits.js';
@@ -205,7 +205,7 @@ function paintBag() {
   ${lines.length ? `<ul class="lines">${lines.map(l => `<li style="--t:${cat(l.product.cat).tint}"><img src="${photo(l.product)}" alt="" width="800" height="900"><div><h3><a href="#${l.slug}">${l.product.name}</a></h3><p>${l.size} · ${usd(l.price)}</p>
       <div class="step"><button type="button" data-k="m-${l.slug}-${l.size}" data-line="${l.slug}" data-label="${l.size}" data-qty="${l.qty - 1}" aria-label="${l.qty === 1 ? 'Remove' : 'One fewer'} ${esc(l.product.name)}">${icon(l.qty === 1 ? 'x' : 'minus')}</button><output>${l.qty}</output><button type="button" data-k="p-${l.slug}-${l.size}" data-line="${l.slug}" data-label="${l.size}" data-qty="${l.qty + 1}" ${l.qty >= store.MAX_QTY ? 'disabled' : ''} aria-label="One more ${esc(l.product.name)}">${icon('plus')}</button></div>
       ${l.free ? `<p class="gift"><b>+${l.free} free</b> to match</p>` : ''}</div><b>${usd(l.total)}</b></li>`).join('')}</ul>
-    <div class="sum">${totalsHtml(sums, CONFIG.shipping.freeOver)}<a class="btn big" id="pay" data-k="pay" href="#checkout">Check out</a></div>`
+    <div class="sum">${codeHtml(sums, 'bag')}${totalsHtml(sums, CONFIG.shipping.freeOver)}<a class="btn big" id="pay" data-k="pay" href="#checkout">Check out</a></div>`
   : `<div class="empty"><h3>Your cart is empty</h3><p>${store.offerLive() ? 'Add an eligible product and its twin comes free.' : 'Everything you add will wait for you here.'}</p><button type="button" class="btn slim" data-close>Keep browsing</button></div>`}`;
   if (focus) ($(`[data-k="${CSS.escape(focus)}"]:not(:disabled)`, bagEl) ?? $('[data-close]', bagEl)).focus();
 }
@@ -284,8 +284,15 @@ document.addEventListener('click', e => {
   if (t.id === 'allTab') { catalog.q = ''; $('#q').value = ''; results(); }
   if ('clear' in t.dataset) { catalog.q = ''; $('#q').value = ''; results(); $('#q').focus(); }
   if (t.dataset.line) store.setQty(t.dataset.line, t.dataset.label, Number(t.dataset.qty));
+  if ('codeOff' in t.dataset) { const root = t.closest('dialog, main'); store.removeCode(); $('[data-code] input', root)?.focus(); }
   if ('close' in t.dataset) t.closest('dialog').close();
   if (t.id === 'pay') bagEl.close();
+});
+document.addEventListener('submit', async e => {
+  const f = e.target; if (!f.matches('[data-code]')) return;
+  e.preventDefault(); const root = f.closest('dialog, main'), box = f.elements.code, text = box.value.trim();
+  if (text && await store.applyCode(text)) { say('Discount added'); $('[data-code-off]', root)?.focus(); return; }
+  $('.err', f).textContent = text ? 'That code is not valid. Check it and try again.' : 'Enter a code first.'; box.setAttribute('aria-invalid', 'true'); box.focus();
 });
 $('#bagBtn').onclick = openBag;
 $('#finderBtn').onclick = () => { paintFinder(); finder.showModal(); };

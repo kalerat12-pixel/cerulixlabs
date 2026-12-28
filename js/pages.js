@@ -1,6 +1,6 @@
 /* Text pages. `body` is trusted HTML written here, never user input. */
-import { CONFIG } from './config.js?v=2';
-import { usdShort } from './util.js?v=2';
+import { CONFIG } from './config.js?v=3';
+import { usdShort } from './util.js?v=3';
 
 export const LEARN = ['about', 'label', 'making-of', 'index-az'];
 export const LEGAL = ['terms', 'privacy', 'shipping', 'refunds', 'disclaimer'];
@@ -49,7 +49,7 @@ export const PAGES = {
     <h2>Your choices</h2><p>You can ask us for a copy of your information, or ask us to correct or delete it, including your account. Some records have to be kept by law. Depending on your state, you may have more rights.</p>${contact}` },
   shipping: { title: 'Shipping policy', nav: 'Shipping policy', lead: 'Where we ship, how long it takes and what it costs.', body: `
     <h2>Where</h2><p>We ship to addresses in the United States.</p>
-    <h2>Cost</h2><p>Shipping is a flat ${FEE} per order. It is free when the products in your order come to more than ${FREE_OVER}, before tax. You see the cost in your cart before you pay.</p>
+    <h2>Cost</h2><p>Shipping is a flat ${FEE} per order. It is free when the products in your order come to more than ${FREE_OVER}, before tax and any discount. You see the cost in your cart before you pay.</p>
     <h2>Time</h2><p>We usually pack orders within ${L.handling}. Delivery usually takes another ${L.transit}. These are estimates. If we cannot ship on time, we will tell you, and you can cancel for a full refund.</p>
     <h2>Lost or damaged packages</h2><p>Tell us as soon as you can, with your order number and a photo of any damage. We will send a replacement or refund you.</p>${contact}` },
   refunds: { title: 'Refund policy', nav: 'Refund policy', lead: 'What you can return, and how you get your money back.', body: `

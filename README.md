@@ -5,7 +5,7 @@ A static store: plain HTML, CSS and JavaScript, no build step. Pushing to `main`
 | To change | Edit |
 | --- | --- |
 | Products, prices, ingredients | `js/catalog.js` |
-| Payment link, order webhook, accounts, shipping fee, offer, business details | `js/config.js` |
+| Payment link, order webhook, accounts, shipping fee, discount codes, offer, business details | `js/config.js` |
 | Terms, privacy, shipping, refunds, FAQ | `js/pages.js` |
 | Photos | `img/products/<slug>.webp`, 800 x 900 (the serum is `cerulix-serum.webp`) |
 

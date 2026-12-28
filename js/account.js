@@ -1,7 +1,7 @@
 /* The sign-in window and the My account page. */
 import * as auth from './auth.js';
 import { FIELDS, input, checkField, forgetDraft } from './checkout.js';
-import { $, $$, esc, usd, icon } from './util.js';
+import { $, $$, esc, usd, icon } from './util.js?v=3';
 
 const dialog = $('#auth'), DEMO = auth.mode === 'demo';
 const VIEWS = {
@@ -77,7 +77,7 @@ const day = d => new Date(d).toLocaleDateString('en-US', { month: 'long', day: '
 function orderHtml(o, i) {
   const s = o.ship_to ?? {}, shipping = Number(o.total) - o.items.reduce((n, l) => n + Number(l.lineTotal), 0);
   return `<details class="order" ${i ? '' : 'open'}><summary><span><b>${day(o.placed_at)}</b><small>${esc(o.id)}</small></span><span><b>${usd(Number(o.total))}</b><small>${esc(label(o.status))}</small></span></summary>
-    <ul>${o.items.map(l => `<li><span>${esc(l.name)}, ${esc(l.size)} × ${Number(l.quantity)}${Number(l.freeQuantity) ? ` <em>+${Number(l.freeQuantity)} free</em>` : ''}</span><span>${usd(Number(l.lineTotal))}</span></li>`).join('')}${shipping > 0.004 ? `<li><span>Shipping</span><span>${usd(shipping)}</span></li>` : ''}</ul>
+    <ul>${o.items.map(l => `<li><span>${esc(l.name)}${Number(l.quantity) ? `, ${esc(l.size)} × ${Number(l.quantity)}` : ''}${Number(l.freeQuantity) ? ` <em>+${Number(l.freeQuantity)} free</em>` : ''}</span><span>${usd(Number(l.lineTotal))}</span></li>`).join('')}${shipping > 0.004 ? `<li><span>Shipping</span><span>${usd(shipping)}</span></li>` : ''}</ul>
     <p>Ship to ${[s.name, s.address1, s.address2, s.city, `${s.state ?? ''} ${s.zip ?? ''}`.trim()].filter(Boolean).map(esc).join(', ')}</p></details>`;
 }
 export async function account(view, say) {

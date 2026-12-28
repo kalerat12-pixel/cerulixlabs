@@ -1,7 +1,7 @@
 /* Customer accounts. Uses Supabase when js/config.js has a project URL and public key, otherwise a demo that
    keeps accounts in this browser only. Pages use the functions exported here and never talk to either directly. */
-import { CONFIG } from './config.js';
-import { httpsUrl } from './util.js';
+import { CONFIG } from './config.js?v=3';
+import { httpsUrl } from './util.js?v=3';
 
 const C = CONFIG.accounts, PROFILE = ['name', 'phone', 'address1', 'address2', 'city', 'state', 'zip'];
 const pick = o => Object.fromEntries(PROFILE.map(k => [k, String(o?.[k] ?? '')]));

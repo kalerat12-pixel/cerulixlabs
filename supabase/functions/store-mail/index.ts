@@ -17,7 +17,8 @@ const count = (v: unknown) => typeof v === "number" && Number.isFinite(v) && v >
 /* Only the fields the checkout sends, so nothing else ends up in the database. */
 function orderRow(d: Record<string, unknown>, id: string, c: Record<string, unknown>) {
   const items = (Array.isArray(d.items) ? d.items : []).filter((i) => i && typeof i === "object").slice(0, 50).map((i) => ({
-    slug: line(i.slug, 60), name: line(i.name), size: line(i.size, 40), unitPrice: count(i.unitPrice), quantity: count(i.quantity), freeQuantity: count(i.freeQuantity), lineTotal: count(i.lineTotal),
+    slug: line(i.slug, 60), name: line(i.name), size: line(i.size, 40), unitPrice: count(i.unitPrice), quantity: count(i.quantity), freeQuantity: count(i.freeQuantity),
+    lineTotal: i.slug ? count(i.lineTotal) : 0 - count(-i.lineTotal),   // a line without a slug is a discount, so it is below zero
   }));
   return { p_id: id, p_customer: Object.fromEntries(ADDRESS.map((k) => [k, line(c[k])])), p_items: items, p_total: d.total };
 }

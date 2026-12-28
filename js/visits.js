@@ -1,6 +1,6 @@
 /* Counts page visits for the owner's dashboard. No cookies, and nothing is kept in the browser.
    It must never get in the way of the store, so every problem is ignored. */
-import { CONFIG } from './config.js';
+import { CONFIG } from './config.js?v=3';
 
 const on = CONFIG.visitsUrl && /^(www\.)?cerulixlabs\.com$/.test(location.hostname) && !navigator.globalPrivacyControl && !navigator.webdriver;
 const source = () => {
