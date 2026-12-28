@@ -28,7 +28,7 @@ function compose(d: Record<string, unknown>) {
     if (!name || !EMAIL.test(email) || !message) return null;
     const extra = d.form === "wholesale" ? ["Business", line(d.business)] : ["Order number", line(d.order)];
     return {
-      kind: "form", email, subject: `${d.form === "wholesale" ? "Wholesale" : "Contact"} form: ${name}`,
+      kind: "form", email, message: { p_kind: d.form, p_name: name, p_email: email, p_about: extra[1], p_body: message }, subject: `${d.form === "wholesale" ? "Wholesale" : "Contact"} form: ${name}`,
       text: [`Name: ${name}`, `Email: ${email}`, ...(extra[1] ? [`${extra[0]}: ${extra[1]}`] : []), "", message].join("\n"),
     };
   }
@@ -74,6 +74,10 @@ Deno.serve(async (req) => {
   if (!env("RESEND_API_KEY")) return failed(503, "RESEND_API_KEY is not set");
   try { if (await allowed(mail.kind) !== true) return failed(429, "Too many messages"); }
   catch (e) { console.error("limit check failed", e); return failed(500, "Could not send"); }
+  // Messages from the forms are saved for the owner's dashboard. Once saved, a problem with the email does not matter either.
+  if (mail.message) {
+    try { await db("save_message", mail.message); saved = true; } catch (e) { console.error("message not saved", e); }
+  }
 
   const copies = env("STORE_COPY_TO").split(",").map((s) => s.trim()).filter((s) => EMAIL.test(s));
   const sent = await fetch("https://api.resend.com/emails", {
@@ -84,6 +88,6 @@ Deno.serve(async (req) => {
   }).catch((e) => { console.error("Resend unreachable", e); return null; });
   // 409: the same order again with only its time changed. The first email already has it.
   if (!sent?.ok && sent?.status !== 409) { if (sent) console.error("Resend said", sent.status, await sent.text()); return failed(502, "The email was not accepted"); }
-  if (saved) await db("mark_store_order_emailed", { p_id: mail.order!.p_id }).catch((e) => console.error("order not marked as emailed", e));
+  if (saved && mail.order) await db("mark_store_order_emailed", { p_id: mail.order.p_id }).catch((e) => console.error("order not marked as emailed", e));
   return reply(200, "Sent");
 });
