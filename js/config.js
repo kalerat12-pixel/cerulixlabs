@@ -2,7 +2,10 @@
 export const CONFIG = {
   brand: 'CerulixLabs',
   slogan: ['The quiet side', 'of science'],   // home page headline (two lines) and footer
-  announcement: 'Free shipping on every order, for a limited time. No minimum, no code.',
+  announcement: 'Free shipping on orders over $150. No code needed.',
+
+  // Every order pays `fee`, unless its products come to more than `freeOver`. If you change these, change the announcement too.
+  shipping: { fee: 7.95, freeOver: 150 },
 
   // Buy one, get one. Off. Set `active` to true to bring it back everywhere until the day after `ends`.
   // To exclude a product, set `bogo: false` on it in catalog.js.
