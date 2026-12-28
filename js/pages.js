@@ -14,16 +14,16 @@ const contact = `<h2>Contact</h2><p>${business}, ${address}. Email: ${email}.</p
 export const PAGES = {
   about: { title: 'Skincare, made simple', nav: 'About us', lead: 'CerulixLabs is getting ready to launch topical serums for the skin.', pic: 'pair', body: `
     <h2>What you can order</h2><p><a href="#cerulix-serum">Cerulix Hydrating Barrier Serum</a> is our first product.</p>
-    <h2>What is a placeholder</h2><p>Every item marked “Placeholder” holds a space in the catalog. It has an invented name and price, and it is not for sale. The bottle pictures are 3D stand-ins until our product photos are ready.</p>` },
-  label: { title: 'How the placeholder label is built', nav: 'Reading a label', lead: 'One stripe, one name, one number. Everything else stays small.', body: `
-    <ol><li><b>The stripe</b> repeats the cap color, so you can still tell the color with the cap out of frame.</li><li><b>The name</b> is set in Instrument Serif italic, as large as the glass allows.</li><li><b>The line below</b> is DM Mono, which gives it a filing-cabinet feel.</li><li><b>The number</b> is decoration. It fills the space where a size would go.</li><li><b>The corner</b> says “Concept design” on every placeholder vial.</li></ol>` },
-  'making-of': { title: 'How the placeholder photos were made', nav: 'Making the photos', lead: 'No camera, no vials, no studio. Each picture is a small 3D scene.', body: `
+    <h2>What “Coming soon” means</h2><p>You cannot order an item marked “Coming soon” yet, and its name, size and price may change. The bottle pictures are 3D stand-ins until our product photos are ready.</p>` },
+  label: { title: 'How the label is built', nav: 'Reading a label', lead: 'One stripe, one name, one number. Everything else stays small.', body: `
+    <ol><li><b>The stripe</b> repeats the cap color, so you can still tell the color with the cap out of frame.</li><li><b>The name</b> is set in Instrument Serif italic, as large as the glass allows.</li><li><b>The line below</b> is DM Mono, which gives it a filing-cabinet feel.</li><li><b>The number</b> is decoration. It fills the space where a size would go.</li><li><b>The corner</b> says “Concept design” on every vial picture.</li></ol>` },
+  'making-of': { title: 'How the pictures were made', nav: 'Making the photos', lead: 'No camera, no vials, no studio. Each picture is a small 3D scene.', body: `
     <h2>Glass and metal</h2><p>The vial is one curve spun around its center, then given real glass thickness. The collar is brushed metal and the cap is satin plastic.</p>
     <h2>Light</h2><p>Product shots use one large soft light and one narrow one, which draws the long highlight down the shoulder. The wide shots add a low sun shining past modeled leaves.</p>
     <h2>Color</h2><p>The block, wall and cap all come from the cap color, mixed with different amounts of warm gray so the page stays calm.</p>` },
   'index-az': { title: 'Every name, A to Z', nav: 'Name index', lead: 'All 22 names in one list.', body: '' },
   faq: { title: 'Common questions', nav: 'FAQ', lead: 'The short answers.', faq: [
-    ['What can I order?', 'Cerulix Hydrating Barrier Serum. Items marked “Placeholder” are not for sale.'],
+    ['What can I order?', 'Cerulix Hydrating Barrier Serum. Items marked “Coming soon” cannot be ordered yet.'],
     ['How do I use the serum?', 'Apply 2 to 3 drops to clean skin. It is for external use only. Try a small area first, and stop if your skin gets irritated.'],
     ...(CONFIG.offer.active ? [['How does buy one, get one work?', 'Add an eligible product to the cart and a matching one appears beside it for free. It repeats on every pair.']] : []),
     ['Do I need an account?', 'No, you can check out as a guest. With an account we fill in your saved address, and you can see your past orders.'],
@@ -33,7 +33,7 @@ export const PAGES = {
   terms: { title: 'Terms and conditions', nav: 'Terms and conditions', lead: 'The rules for using this site and buying from it.', body: `
     <h2>Who we are</h2><p>This site is run by ${business} (“we”, “us”). By placing an order you agree to these terms.</p>
     <h2>Who can order</h2><p>You must be at least ${CONFIG.ageGate.minimum} years old and have a shipping address in the United States.</p>
-    <h2>Our products</h2><p>We sell cosmetic products for external use on the skin. They are not drugs and are not intended to diagnose, treat, cure or prevent any disease. Do not swallow or inject them. Read the ingredients before use, and do not use a product if you are allergic to anything in it.</p><p>Items marked “Placeholder” are not for sale, and we do not accept orders for them.</p>
+    <h2>Our products</h2><p>We sell cosmetic products for external use on the skin. They are not drugs and are not intended to diagnose, treat, cure or prevent any disease. Do not swallow or inject them. Read the ingredients before use, and do not use a product if you are allergic to anything in it.</p><p>Items marked “Coming soon” are not for sale yet, and we do not accept orders for them.</p>
     <h2>Your account</h2><p>You do not need an account to order. If you make one, use your own email, keep your password private, and tell us if you think someone else has used it.</p>
     <h2>Orders and prices</h2><p>Prices are in US dollars. Your order is accepted when we confirm that it has shipped. We may cancel and fully refund an order if an item is out of stock, if a price was clearly wrong, or if the amount paid does not match the order.</p>
     <h2>Payment</h2><p>Card payments are handled by a separate payment provider under its own terms. We do not receive or store your full card number.</p>
@@ -59,5 +59,5 @@ export const PAGES = {
     <h2>Refunds</h2><p>We refund the original payment method within ${L.refundDays} business days of getting the return. Your bank may take a few more days to show it.</p>
     <h2>Cancellations</h2><p>You can cancel for a full refund any time before your order ships.</p>${contact}` },
   disclaimer: { title: 'Product disclaimer', nav: 'Product disclaimer', lead: 'Our products are cosmetics for the skin.', body: `
-    <p>They are for external use only. Do not swallow or inject them, and keep them away from your eyes and out of the reach of children. Stop using a product if your skin gets irritated.</p><p>They are not drugs, and nothing on this site is medical advice. Statements here have not been evaluated by the Food and Drug Administration. Talk to a doctor about any skin condition.</p><p>Items marked “Placeholder” have invented names, sizes and prices. They are not for sale and do not describe any real product.</p>` },
+    <p>They are for external use only. Do not swallow or inject them, and keep them away from your eyes and out of the reach of children. Stop using a product if your skin gets irritated.</p><p>They are not drugs, and nothing on this site is medical advice. Statements here have not been evaluated by the Food and Drug Administration. Talk to a doctor about any skin condition.</p><p>Items marked “Coming soon” are not for sale yet. Their names, sizes and prices are not final, so do not rely on them.</p>` },
 };

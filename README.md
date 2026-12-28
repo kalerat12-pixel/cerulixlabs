@@ -62,7 +62,7 @@ A customer's order history shows what they submitted. It does not prove they pai
 
 ## Adding a product
 
-Only skincare with `forSale: true`, `ingredients` and `directions` can be ordered. Everything else is a placeholder.
+Only skincare with `forSale: true`, `ingredients` and `directions` can be ordered. Everything else shows “Coming soon”.
 
 ## Owner dashboard
 

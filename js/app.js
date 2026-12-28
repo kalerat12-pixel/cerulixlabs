@@ -40,7 +40,7 @@ function card(p, i = 9) {
       <p class="type"><i></i>${p.type}</p>
       <div class="sizes">${p.sizes.map(s => s.stock || !p.forSale ? `<a href="#${p.slug}" data-size="${s.label}" aria-label="${esc(p.name)}, ${s.label}">${s.label}</a>` : `<s aria-label="${s.label}, sold out">${s.label}</s>`).join('')}</div>
     </div>
-    <div class="act">${open ? `<button type="button" class="btn" data-add="${p.slug}" data-label="${open.label}" aria-label="Add to cart: ${esc(p.name)}, ${open.label}">${icon('bag')}Add to cart</button>` : `<button type="button" class="btn" disabled>${p.forSale ? 'Sold out' : 'Placeholder'}</button>`}
+    <div class="act">${open ? `<button type="button" class="btn" data-add="${p.slug}" data-label="${open.label}" aria-label="Add to cart: ${esc(p.name)}, ${open.label}">${icon('bag')}Add to cart</button>` : `<button type="button" class="btn" disabled>${p.forSale ? 'Sold out' : 'Coming soon'}</button>`}
       <a class="quick" href="#${p.slug}" aria-label="View ${esc(p.name)}" title="View details">${icon('file')}</a></div>
   </li>`;
 }
@@ -107,12 +107,12 @@ function product(p) {
   view.innerHTML = `
   <article class="pdp" style="--c:${c.color};--t:${c.tint}">
     <nav class="crumbs" aria-label="Breadcrumb"><a href="#shop">All products</a><span>/</span><b aria-current="page">${p.name}</b></nav>
-    <div class="stage"><img src="${photo(p)}" width="800" height="900" alt="${p.forSale ? 'Placeholder picture for ' + esc(p.name) : esc(p.name) + ' placeholder vial'}">${!p.forSale || p.sample ? '<span class="stand">Placeholder photo</span>' : ''}${bogo ? '<span class="ribbon">Buy one, get one</span>' : ''}
+    <div class="stage"><img src="${photo(p)}" width="800" height="900" alt="${p.forSale ? 'Placeholder picture for ' + esc(p.name) : esc(p.name) + ' vial'}">${p.sample ? '<span class="stand">Placeholder photo</span>' : ''}${bogo ? '<span class="ribbon">Buy one, get one</span>' : ''}
       <button type="button" class="save" data-save="${p.slug}" aria-pressed="${store.isSaved(p.slug)}" aria-label="Save ${esc(p.name)}">${icon('heart')}</button></div>
     <div class="buy">
       <p class="type"><i></i>${p.type}</p><h1>${p.name}</h1>${p.parts ? `<p class="kind">${p.parts}</p>` : ''}<p class="desc">${p.about}</p>
       <fieldset><legend>Size</legend><div class="opts">${p.sizes.map(s => `<label><input type="radio" name="size" value="${s.label}" ${s === size ? 'checked' : ''} ${s.stock ? '' : 'disabled'}><span>${s.label}<small>${s.stock ? usd(s.price) : 'Sold out'}</small></span></label>`).join('')}</div></fieldset>
-      ${soldOut ? `<p class="gift">${p.forSale ? 'Sold out for now. Save it with the heart to find it again later.' : 'This is a placeholder listing with an invented name and price. It is not for sale.'}</p>` : `
+      ${soldOut ? `<p class="gift">${p.forSale ? 'Sold out for now. Save it with the heart to find it again later.' : 'Coming soon. You cannot order this one yet, and its details and price may change. Save it with the heart to find it again later.'}</p>` : `
       <div class="row"><div class="step"><button type="button" data-d="-1" aria-label="One fewer">${icon('minus')}</button><output id="qty" aria-label="Quantity">1</output><button type="button" data-d="1" aria-label="One more">${icon('plus')}</button></div><p class="total" id="total"></p></div>
       ${bogo ? '<p class="gift" id="gift"></p>' : ''}
       <button type="button" class="btn big" id="addBtn"></button>`}
@@ -120,7 +120,7 @@ function product(p) {
       ${p.forSale ? `<details open><summary>How to use</summary><p>${esc(p.directions)} Try a small area first, and stop if your skin gets irritated.</p></details>
       <details open><summary>Ingredients</summary><p>${esc(p.ingredients)}</p>${p.sample ? '<p class="fine">Sample list. The final ingredients will match the printed label.</p>' : ''}</details>
       <details><summary>Shipping and returns</summary><p>Shipping is ${usdShort(CONFIG.shipping.fee)}, or free on orders over ${usdShort(CONFIG.shipping.freeOver)}. See our <a href="#shipping">shipping policy</a> and <a href="#refunds">refund policy</a>.</p></details>`
-    : `<details open><summary>About this placeholder</summary><p>${p.glass === 'amber' ? 'Amber' : 'Clear'} glass with ${c.name === 'Oat' ? 'an' : 'a'} ${c.name.toLowerCase()} cap.</p></details>`}
+    : `<details open><summary>About the bottle</summary><p>${p.glass === 'amber' ? 'Amber' : 'Clear'} glass with ${c.name === 'Oat' ? 'an' : 'a'} ${c.name.toLowerCase()} cap.</p></details>`}
     </div>
   </article>
   <section class="more"><h2>You may also like</h2>${grid(mates)}</section>`;
@@ -143,7 +143,7 @@ function offer() {
   view.innerHTML = live ? `
   <section class="offer"><div><h1>Buy one.<br>The second is on us.</h1><p class="lead">Pick any eligible product and a matching one, same size, goes in your cart free.</p>
     <ul class="how"><li><b>Yours</b>The one you choose, at its usual price.</li><li><b>On us</b>Its twin, added automatically. No code.</li><li><b>Again</b>It repeats on every pair, with no minimum.</li></ul>
-    <p class="fine">Through ${store.offerEndsText()}. Placeholder items are not for sale.</p></div><img src="img/pair.webp" width="1200" height="1000" alt="Two matching placeholder vials side by side on a stone block"></section>
+    <p class="fine">Through ${store.offerEndsText()}. Items marked “Coming soon” are not for sale yet.</p></div><img src="img/pair.webp" width="1200" height="1000" alt="Two matching vials side by side on a stone block"></section>
   <section class="shop"><div class="shophead"><h2>${plural(list.length, 'eligible product')}</h2></div><ul class="deals">${list.map(p => { const s = firstInStock(p); return `
     <li style="--c:${cat(p.cat).color};--t:${cat(p.cat).tint}"><a href="#${p.slug}" tabindex="-1" aria-hidden="true"><img src="${photo(p)}" width="800" height="900" alt="" loading="lazy"></a><div><h3><a href="#${p.slug}">${p.name}</a></h3><p>2 × ${s.label} for ${usd(s.price)}</p></div><p class="each"><b>${usd(s.price / 2)}</b> each</p><button type="button" class="btn slim" data-add="${p.slug}" data-label="${s.label}" aria-label="Add two ${esc(p.name)} ${s.label} to cart">Add pair</button></li>`; }).join('')}</ul></section>`
   : `<section class="text"><h1>This offer has ended</h1><p class="lead">Buy one, get one is not running at the moment.</p><p><a class="btn slim" href="#shop">See the collection</a></p></section>`;
@@ -216,7 +216,7 @@ function paintFinder(goal) {
   const picks = goal && PRODUCTS.filter(p => p.cat === goal).slice(0, 3);
   finder.innerHTML = `<div class="top"><h2 id="finderTitle">Find a product</h2><button type="button" class="round" data-close aria-label="Close">${icon('x')}</button></div>
   <p>Which cap color do you like?</p><div class="opts">${CATEGORIES.map(c => `<button type="button" data-goal="${c.id}" aria-pressed="${c.id === goal}" style="--c:${c.color}"><i></i>${c.name}</button>`).join('')}</div>
-  ${goal ? `<ul class="mini">${picks.map(p => `<li style="--t:${cat(p.cat).tint}"><img src="${photo(p)}" alt="" width="800" height="900"><div><a href="#${p.slug}">${p.name}</a><p>${p.type}</p></div><span>${canOrder(p) ? usd(firstInStock(p).price) : 'Placeholder'}</span></li>`).join('')}</ul>` : ''}
+  ${goal ? `<ul class="mini">${picks.map(p => `<li style="--t:${cat(p.cat).tint}"><img src="${photo(p)}" alt="" width="800" height="900"><div><a href="#${p.slug}">${p.name}</a><p>${p.type}</p></div><span>${canOrder(p) ? usd(firstInStock(p).price) : 'Coming soon'}</span></li>`).join('')}</ul>` : ''}
   <p class="fine">New here? Read <a href="#about">about us</a>.</p>`;
   $$('[data-goal]', finder).forEach(b => { b.onclick = () => { paintFinder(b.dataset.goal); $(`[data-goal=${b.dataset.goal}]`, finder).focus(); }; });
 }
@@ -231,7 +231,7 @@ function frame() {
   } else $('#marquee').hidden = true;
   $('#learnMenu').innerHTML = LEARN.map(l => `<a href="#${l}">${PAGES[l].nav}</a>`).join('');
   const col = (title, links) => `<div><h2>${title}</h2>${links.map(([h, t]) => `<a href="#${h}">${t}</a>`).join('')}</div>`, nav = ids => ids.map(i => [i, PAGES[i].nav]);
-  $('#footer').innerHTML = `<div class="cols"><div class="id"><a class="logo" href="#shop" aria-label="CerulixLabs home">${mark('-light')}</a><p class="slogan">${CONFIG.slogan.join(' ')}</p><div class="use"><h2>${icon('info')}For your skin only</h2><p>Our products are cosmetics for external use. Do not swallow or inject them. Items marked “Placeholder” have invented names and prices and are not for sale.</p></div></div>
+  $('#footer').innerHTML = `<div class="cols"><div class="id"><a class="logo" href="#shop" aria-label="CerulixLabs home">${mark('-light')}</a><p class="slogan">${CONFIG.slogan.join(' ')}</p><div class="use"><h2>${icon('info')}For your skin only</h2><p>Our products are cosmetics for external use. Do not swallow or inject them. Items marked “Coming soon” are not for sale yet.</p></div></div>
     ${col('Products', [['shop', 'All products'], ...(live ? [['offer', 'Buy one, get one']] : []), ['wholesale', 'Wholesale']])}${col('Company', [['contact', 'Contact'], ['saved', 'Saved items'], ...(auth.mode === 'off' ? [] : [['account', 'My account']])])}${col('Learn', nav(LEARN))}${col('Support', nav(['faq']))}${col('Legal', nav(LEGAL))}</div>
     <div class="base"><p class="pay">${CONFIG.payments.map(p => `<span>${p}</span>`).join('')}</p><p>${icon('info')}Card payments happen on our payment provider’s page</p></div>
     <p class="legal">© ${new Date().getFullYear()} ${CONFIG.legal.business || CONFIG.brand}.</p>`;
