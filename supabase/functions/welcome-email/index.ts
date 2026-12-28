@@ -1,8 +1,8 @@
 // Sends the welcome email through Resend. Called by the database when a customer confirms their address.
 // Secrets, set in Supabase under Edge Functions > Secrets:
 //   RESEND_API_KEY  required
-//   WELCOME_FROM    for example  CerulixLabs <hello@cerulixlabs.com>  (the domain must be verified in Resend)
-//   SITE_URL        the store's address, ending in /
+//   WELCOME_FROM    optional, to send from another address (its domain must be verified in Resend)
+//   SITE_URL        optional, if the store moves to another address, ending in /
 const env = (k: string) => Deno.env.get(k) ?? "";
 const reply = (status: number, message: string) => Response.json({ message }, { status });
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -60,8 +60,7 @@ Deno.serve(async (req) => {
   const sent = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${env("RESEND_API_KEY")}`, "Content-Type": "application/json", "Idempotency-Key": `welcome-${token}` },
-    // Resend's own test sender delivers only to the email on your Resend account, until WELCOME_FROM is set.
-    body: JSON.stringify({ from: env("WELCOME_FROM") || "CerulixLabs <onboarding@resend.dev>", to: [to.email], ...email(to.name) }),
+    body: JSON.stringify({ from: env("WELCOME_FROM") || "CerulixLabs <hello@cerulixlabs.com>", to: [to.email], ...email(to.name) }),
   }).catch((e) => { console.error("Resend unreachable", e); return null; });
   if (!sent?.ok) {
     if (sent) console.error("Resend said", sent.status, await sent.text());

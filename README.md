@@ -38,8 +38,8 @@ Accounts are real and live in the Supabase project `cerulixlabs`. Guests can alw
 Still to do in the Supabase dashboard before customers can sign up:
 
 1. **Authentication > URL Configuration.** Set Site URL to `https://cerulixlabs.com/` and add the same address to Redirect URLs. Email links go to the wrong place until this is done.
-2. **Email sender.** Supabase's built-in one only emails members of your Supabase team. Make an account at resend.com, verify `cerulixlabs.com` there (its DNS records go in Vercel) and create an API key. Then turn on custom SMTP under Authentication > Emails: host `smtp.resend.com`, port `465`, username `resend`, password your API key.
-3. **Welcome email.** Under Edge Functions > Secrets add `RESEND_API_KEY` and `WELCOME_FROM` (for example `CerulixLabs <hello@cerulixlabs.com>`). `SITE_URL` is only needed if the store moves to another address. It is sent once, when a customer confirms their address.
+2. **Email sender.** `cerulixlabs.com` is verified in Resend. Create an API key at resend.com/api-keys (sending access, this domain only), then turn on custom SMTP under Authentication > Emails > SMTP Settings: sender `hello@cerulixlabs.com`, name `CerulixLabs`, host `smtp.resend.com`, port `465`, username `resend`, password your API key.
+3. **Welcome email.** Under Edge Functions > Secrets add the same key as `RESEND_API_KEY`. The email is sent once, when a customer confirms their address. `WELCOME_FROM` and `SITE_URL` are optional and change the sender or the store address.
 4. Set the minimum password length to 8, to match the sign-up form.
 5. Sign up, reset your password and place a test order yourself.
 
