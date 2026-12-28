@@ -1,7 +1,7 @@
 /* Text pages. `body` is trusted HTML written here, never user input. */
 import { CONFIG } from './config.js';
 
-export const LEARN = ['about', 'families', 'label', 'making-of', 'index-az'];
+export const LEARN = ['about', 'label', 'making-of', 'index-az'];
 export const LEGAL = ['terms', 'privacy', 'shipping', 'refunds', 'disclaimer'];
 
 const L = CONFIG.legal, missing = what => `<mark>${what} to be added</mark>`;
@@ -13,19 +13,13 @@ export const PAGES = {
   about: { title: 'Skincare, made simple', nav: 'About us', lead: 'CerulixLabs is getting ready to launch topical serums for the skin.', pic: 'pair', body: `
     <h2>What you can order</h2><p><a href="#cerulix-serum">Cerulix Hydrating Barrier Serum</a> is our first product.</p>
     <h2>What is a placeholder</h2><p>Every item marked “Placeholder” holds a space in the catalog. It has an invented name and price, and it is not for sale. The bottle pictures are 3D stand-ins until our product photos are ready.</p>` },
-  families: { title: 'Five families, five caps', nav: 'The five families', lead: 'Color does the sorting, so you can find a shelf before you read a word.', body: `
-    <h2>Structural, in clay</h2><p>Heavy names with hard consonants, such as <a href="#brenolith">Brenolith</a> and <a href="#marrowyn">Marrowyn</a>.</p>
-    <h2>Cellular, in mist</h2><p>Cool and watery. <a href="#cyrenth">Cyrenth</a> has the blue powder to match.</p>
-    <h2>Signal, in sage</h2><p>Light names that sound like someone speaking quietly, such as <a href="#sylphane">Sylphane</a>.</p>
-    <h2>Kinetic, in oat</h2><p>Warm and quick. <a href="#ferrowyn">Ferrowyn</a> is the best looking of them.</p>
-    <h2>Rhythm, in mauve</h2><p>Evening words. Start with <a href="#duskarin">Duskarin</a>.</p>` },
   label: { title: 'How the placeholder label is built', nav: 'Reading a label', lead: 'One stripe, one name, one number. Everything else stays small.', body: `
-    <ol><li><b>The stripe</b> repeats the cap color, so a vial still says which family it belongs to with the cap out of frame.</li><li><b>The name</b> is set in Instrument Serif italic, as large as the glass allows.</li><li><b>The line below</b> is DM Mono, which gives it a filing-cabinet feel.</li><li><b>The number</b> is decoration. It fills the space where a size would go.</li><li><b>The corner</b> says “Concept design” on every placeholder vial.</li></ol>` },
+    <ol><li><b>The stripe</b> repeats the cap color, so you can still tell the color with the cap out of frame.</li><li><b>The name</b> is set in Instrument Serif italic, as large as the glass allows.</li><li><b>The line below</b> is DM Mono, which gives it a filing-cabinet feel.</li><li><b>The number</b> is decoration. It fills the space where a size would go.</li><li><b>The corner</b> says “Concept design” on every placeholder vial.</li></ol>` },
   'making-of': { title: 'How the placeholder photos were made', nav: 'Making the photos', lead: 'No camera, no vials, no studio. Each picture is a small 3D scene.', body: `
     <h2>Glass and metal</h2><p>The vial is one curve spun around its center, then given real glass thickness. The collar is brushed metal and the cap is satin plastic.</p>
     <h2>Light</h2><p>Product shots use one large soft light and one narrow one, which draws the long highlight down the shoulder. The wide shots add a low sun shining past modeled leaves.</p>
-    <h2>Color</h2><p>The block, wall and cap all come from the family color, mixed with different amounts of warm gray so the page stays calm.</p>` },
-  'index-az': { title: 'Every name, A to Z', nav: 'Name index', lead: 'All 32 names with their families.', body: '' },
+    <h2>Color</h2><p>The block, wall and cap all come from the cap color, mixed with different amounts of warm gray so the page stays calm.</p>` },
+  'index-az': { title: 'Every name, A to Z', nav: 'Name index', lead: 'All 32 names in one list.', body: '' },
   faq: { title: 'Common questions', nav: 'FAQ', lead: 'The short answers.', faq: [
     ['What can I order?', 'Cerulix Hydrating Barrier Serum. Items marked “Placeholder” are not for sale.'],
     ['How do I use the serum?', 'Apply 2 to 3 drops to clean skin. It is for external use only. Try a small area first, and stop if your skin gets irritated.'],

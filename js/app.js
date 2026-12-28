@@ -16,7 +16,7 @@ const mark = (light = '') => `<img src="img/logo${light}.svg" width="403" height
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 const view = $('#view');
-const catalog = { q: '', cat: 'all', sort: 'featured' };   // survives moving between pages
+const catalog = { q: '', sort: 'featured' };   // survives moving between pages
 let wantedSize = null;                                     // set when a size chip is clicked
 
 const say = text => {
@@ -46,8 +46,7 @@ const grid = list => `<ul class="grid">${list.map(card).join('')}</ul>`;
 
 function filtered() {
   const words = catalog.q.toLowerCase().split(/\s+/).filter(Boolean);
-  const list = PRODUCTS.filter(p => (catalog.cat === 'all' || p.cat === catalog.cat) &&
-    words.every(w => `${p.name} ${p.type} ${p.parts ?? ''} ${cat(p.cat).name} ${p.about}`.toLowerCase().includes(w)));
+  const list = PRODUCTS.filter(p => words.every(w => `${p.name} ${p.type} ${p.parts ?? ''} ${cat(p.cat).name} ${p.about}`.toLowerCase().includes(w)));
   const low = p => Math.min(...p.sizes.map(s => s.price));
   const by = { name: (a, b) => a.name.localeCompare(b.name), up: (a, b) => low(a) - low(b), down: (a, b) => low(b) - low(a) }[catalog.sort];
   return by ? [...list].sort(by) : list;
@@ -63,19 +62,18 @@ function shop() {
     <div class="copy"><h1 id="heroTitle"><span>${CONFIG.slogan[0]}</span> ${CONFIG.slogan[1]}</h1>
       <div class="sub"><p class="lead">Cerulix Hydrating Barrier Serum, 30 ml.</p>
       <p class="fine">${live ? `Same product, same size. Through ${store.offerEndsText()}.` : 'Apply 2 to 3 drops to clean skin.'}</p>
-      <ul class="trust"><li>${icon('drop')}Clear Or<br>Amber Glass</li><li>${icon('list')}Five Color<br>Families</li><li>${icon('info')}For External<br>Use Only</li></ul></div></div>
+      <ul class="trust"><li>${icon('drop')}Clear Or<br>Amber Glass</li><li>${icon('list')}Five Cap<br>Colors</li><li>${icon('info')}For External<br>Use Only</li></ul></div></div>
   </section>
   <section class="shop" aria-labelledby="shopTitle">
     <div class="shophead">
       <div><p class="over">Full catalog</p><h2 id="shopTitle">The collection</h2></div>
       <a class="whole" href="#about">About CerulixLabs →</a>
       <button class="round filterBtn" type="button" id="filterBtn" aria-expanded="false" aria-controls="bar" aria-label="Search and sort">${icon('sliders')}</button>
-      <div class="bar" id="bar"><label class="find">${icon('search')}<span class="sr">Search products</span><input id="q" type="search" placeholder="Search by name, family, or type" autocomplete="off"></label>
+      <div class="bar" id="bar"><label class="find">${icon('search')}<span class="sr">Search products</span><input id="q" type="search" placeholder="Search by name or type" autocomplete="off"></label>
         <label class="sort"><span class="sr">Sort products</span><select id="sort"><option value="featured">Featured</option><option value="name">Name: A to Z</option><option value="up">Price: low to high</option><option value="down">Price: high to low</option></select>${icon('down')}</label></div>
     </div>
-    <div class="tabs"><div class="scroll" role="group" aria-label="Filter by family">${[{ id: 'all', name: 'All', color: 'var(--accent)' }, ...CATEGORIES].map(c =>
-      `<button type="button" data-cat="${c.id}" style="--c:${c.color}"><i></i>${c.name} <small>${c.id === 'all' ? PRODUCTS.length : PRODUCTS.filter(p => p.cat === c.id).length}</small></button>`).join('')}</div><output id="count"></output></div>
-    <p class="about" id="catAbout"></p><div id="results"></div>
+    <div class="tabs"><div class="scroll"><button type="button" id="allTab" style="--c:var(--accent)"><i></i>All (${PRODUCTS.length})</button></div><output id="count"></output></div>
+    <div id="results"></div>
   </section>`;
   $('#q').value = catalog.q; $('#sort').value = catalog.sort;
   $('#q').oninput = e => { catalog.q = e.target.value; results(); };
@@ -86,10 +84,9 @@ function shop() {
 }
 function results() {
   const list = filtered();
-  $$('[data-cat]').forEach(b => b.setAttribute('aria-pressed', b.dataset.cat === catalog.cat));
+  $('#allTab').setAttribute('aria-pressed', !catalog.q.trim());
   $('#count').textContent = plural(list.length, 'product');
-  $('#catAbout').textContent = cat(catalog.cat)?.about ?? ''; $('#catAbout').hidden = catalog.cat === 'all';
-  $('#results').innerHTML = list.length ? grid(list) : `<div class="empty"><h3>No match for that</h3><p>Try a name such as “Cerulix”, or a family such as “rhythm”.</p><button type="button" class="btn slim" data-clear>Show all products</button></div>`;
+  $('#results').innerHTML = list.length ? grid(list) : `<div class="empty"><h3>No match for that</h3><p>Try a name such as “Cerulix”, or a cap color such as “sage”.</p><button type="button" class="btn slim" data-clear>Show all products</button></div>`;
 }
 
 /* ---------- product page ---------- */
@@ -99,11 +96,11 @@ function product(p) {
   const mates = PRODUCTS.filter(o => o !== p && o.cat === p.cat).slice(0, 4);
   view.innerHTML = `
   <article class="pdp" style="--c:${c.color};--t:${c.tint}">
-    <nav class="crumbs" aria-label="Breadcrumb"><a href="#shop">All products</a><span>/</span><a href="#shop" data-go-cat="${c.id}">${c.name}</a><span>/</span><b aria-current="page">${p.name}</b></nav>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="#shop">All products</a><span>/</span><b aria-current="page">${p.name}</b></nav>
     <div class="stage"><img src="${photo(p)}" width="800" height="900" alt="${p.forSale ? 'Placeholder picture for ' + esc(p.name) : esc(p.name) + ' placeholder vial'}">${!p.forSale || p.sample ? '<span class="stand">Placeholder photo</span>' : ''}${bogo ? '<span class="ribbon">Buy one, get one</span>' : ''}
       <button type="button" class="save" data-save="${p.slug}" aria-pressed="${store.isSaved(p.slug)}" aria-label="Save ${esc(p.name)}">${icon('heart')}</button></div>
     <div class="buy">
-      <p class="type"><i></i>${c.name}</p><h1>${p.name}</h1><p class="kind">${p.parts ?? p.type}</p><p class="desc">${p.about}</p>
+      <p class="type"><i></i>${p.type}</p><h1>${p.name}</h1>${p.parts ? `<p class="kind">${p.parts}</p>` : ''}<p class="desc">${p.about}</p>
       <fieldset><legend>Size</legend><div class="opts">${p.sizes.map(s => `<label><input type="radio" name="size" value="${s.label}" ${s === size ? 'checked' : ''} ${s.stock ? '' : 'disabled'}><span>${s.label}<small>${s.stock ? usd(s.price) : 'Sold out'}</small></span></label>`).join('')}</div></fieldset>
       ${soldOut ? `<p class="gift">${p.forSale ? 'Sold out for now. Save it with the heart to find it again later.' : 'This is a placeholder listing with an invented name and price. It is not for sale.'}</p>` : `
       <div class="row"><div class="step"><button type="button" data-d="-1" aria-label="One fewer">${icon('minus')}</button><output id="qty" aria-label="Quantity">1</output><button type="button" data-d="1" aria-label="One more">${icon('plus')}</button></div><p class="total" id="total"></p></div>
@@ -113,10 +110,10 @@ function product(p) {
       ${p.forSale ? `<details open><summary>How to use</summary><p>${esc(p.directions)} Try a small area first, and stop if your skin gets irritated.</p></details>
       <details open><summary>Ingredients</summary><p>${esc(p.ingredients)}</p>${p.sample ? '<p class="fine">Sample list. The final ingredients will match the printed label.</p>' : ''}</details>
       <details><summary>Shipping and returns</summary><p>See our <a href="#shipping">shipping policy</a> and <a href="#refunds">refund policy</a>.</p></details>`
-    : `<details open><summary>About this placeholder</summary><p>${c.name} family, ${p.glass} glass. ${c.about}</p></details>`}
+    : `<details open><summary>About this placeholder</summary><p>${p.glass === 'amber' ? 'Amber' : 'Clear'} glass with ${c.name === 'Oat' ? 'an' : 'a'} ${c.name.toLowerCase()} cap.</p></details>`}
     </div>
   </article>
-  <section class="more"><h2>More from ${c.name}</h2>${grid(mates)}</section>`;
+  <section class="more"><h2>You may also like</h2>${grid(mates)}</section>`;
   if (soldOut) return;
   const paint = () => {
     $('#qty').textContent = qty; const t = size.price * qty;
@@ -180,7 +177,7 @@ function text(id) {
   const pg = PAGES[id], learn = LEARN.includes(id);
   let body = pg.body ?? '';
   if (pg.faq) body = pg.faq.map(([q, a], i) => `<details ${i ? '' : 'open'}><summary>${q}</summary><p>${a}</p></details>`).join('');
-  if (id === 'index-az') body = `<dl class="index">${[...PRODUCTS].sort((a, b) => a.name.localeCompare(b.name)).map(p => `<div><dt><a href="#${p.slug}">${p.name}</a></dt><dd><span style="--c:${cat(p.cat).color}"><i></i>${cat(p.cat).name}</span></dd></div>`).join('')}</dl>`;
+  if (id === 'index-az') body = `<dl class="index">${[...PRODUCTS].sort((a, b) => a.name.localeCompare(b.name)).map(p => `<div><dt><a href="#${p.slug}">${p.name}</a></dt><dd><span style="--c:${cat(p.cat).color}"><i></i>${p.type}</span></dd></div>`).join('')}</dl>`;
   view.innerHTML = `<section class="text ${learn ? 'learn' : ''}">${learn ? `<nav class="side" aria-label="Guides">${LEARN.map(l => `<a href="#${l}" ${l === id ? 'aria-current="page"' : ''}>${PAGES[l].nav}</a>`).join('')}</nav>` : ''}
     <div><h1>${pg.title}</h1><p class="lead">${pg.lead}</p>${LEGAL.includes(id) ? `${CONFIG.legal.draft ? '<p class="draft"><b>Draft.</b> This page is still being reviewed.</p>' : ''}<p class="fine">Last updated ${CONFIG.legal.updated}</p>` : ''}${pg.pic ? `<img src="img/${pg.pic}.webp" width="1200" height="1000" alt="Two placeholder vials on a stone block">` : ''}${body}</div></section>`;
 }
@@ -209,8 +206,7 @@ function paintFinder(goal) {
   const picks = goal && PRODUCTS.filter(p => p.cat === goal).slice(0, 3);
   finder.innerHTML = `<div class="top"><h2 id="finderTitle">Find a product</h2><button type="button" class="round" data-close aria-label="Close">${icon('x')}</button></div>
   <p>Which cap color do you like?</p><div class="opts">${CATEGORIES.map(c => `<button type="button" data-goal="${c.id}" aria-pressed="${c.id === goal}" style="--c:${c.color}"><i></i>${c.name}</button>`).join('')}</div>
-  ${goal ? `<p class="note">${cat(goal).about}</p>
-    <ul class="mini">${picks.map(p => `<li style="--t:${cat(p.cat).tint}"><img src="${photo(p)}" alt="" width="800" height="900"><div><a href="#${p.slug}">${p.name}</a><p>${p.type}</p></div><span>${canOrder(p) ? usd(firstInStock(p).price) : 'Placeholder'}</span></li>`).join('')}</ul>` : ''}
+  ${goal ? `<ul class="mini">${picks.map(p => `<li style="--t:${cat(p.cat).tint}"><img src="${photo(p)}" alt="" width="800" height="900"><div><a href="#${p.slug}">${p.name}</a><p>${p.type}</p></div><span>${canOrder(p) ? usd(firstInStock(p).price) : 'Placeholder'}</span></li>`).join('')}</ul>` : ''}
   <p class="fine">New here? Read <a href="#about">about us</a>.</p>`;
   $$('[data-goal]', finder).forEach(b => { b.onclick = () => { paintFinder(b.dataset.goal); $(`[data-goal=${b.dataset.goal}]`, finder).focus(); }; });
 }
@@ -266,13 +262,12 @@ document.addEventListener('click', e => {
   if (t.matches('a[href^="#"]:not([target])')) {
     route.clicked = t.getAttribute('href') !== location.hash; route.y = scrollY;
     if (t.dataset.size) wantedSize = t.dataset.size;
-    if (t.dataset.goCat) { catalog.cat = t.dataset.goCat; catalog.q = ''; }
     if (!route.clicked) route();
   }
   if (t.dataset.save) say(store.toggleSaved(t.dataset.save) ? 'Saved' : 'Removed from saved');
   if (t.dataset.add && store.add(t.dataset.add, t.dataset.label)) { countVisit('+cart'); openBag(); }
-  if (t.dataset.cat) { catalog.cat = t.dataset.cat; results(); }
-  if ('clear' in t.dataset) { Object.assign(catalog, { q: '', cat: 'all' }); $('#q').value = ''; results(); $('#q').focus(); }
+  if (t.id === 'allTab') { catalog.q = ''; $('#q').value = ''; results(); }
+  if ('clear' in t.dataset) { catalog.q = ''; $('#q').value = ''; results(); $('#q').focus(); }
   if (t.dataset.line) store.setQty(t.dataset.line, t.dataset.label, Number(t.dataset.qty));
   if ('close' in t.dataset) t.closest('dialog').close();
   if (t.id === 'pay') bagEl.close();

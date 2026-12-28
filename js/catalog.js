@@ -6,12 +6,13 @@
    its label. `sample: true` keeps checkout in test mode until those details are final. Everything else is a
    placeholder with an invented name and price, and cannot be ordered.                                         */
 
+// Cap colors. Each one sets the cap, block and card color of its products. They are not shown as categories.
 export const CATEGORIES = [
-  { id: 'structural', name: 'Structural', color: '#b3836b', tint: '#f3e9e2', about: 'Clay caps. The solid, load-bearing end of an imaginary shelf.' },
-  { id: 'cellular',   name: 'Cellular',   color: '#7f96a0', tint: '#e8edee', about: 'Mist caps. Cool, watery and slightly mysterious.' },
-  { id: 'signal',     name: 'Signal',     color: '#8b9a7f', tint: '#eaede4', about: 'Sage caps. Invented messengers with nothing to report.' },
-  { id: 'kinetic',    name: 'Kinetic',    color: '#bd9f63', tint: '#f4eddd', about: 'Oat caps. Compounds that would move quickly, if they existed.' },
-  { id: 'rhythm',     name: 'Rhythm',     color: '#9d7f88', tint: '#efe6e8', about: 'Mauve caps. Named for dusk, tides and long evenings.' },
+  { id: 'structural', name: 'Clay',  color: '#b3836b', tint: '#f3e9e2' },
+  { id: 'cellular',   name: 'Mist',  color: '#7f96a0', tint: '#e8edee' },
+  { id: 'signal',     name: 'Sage',  color: '#8b9a7f', tint: '#eaede4' },
+  { id: 'kinetic',    name: 'Oat',   color: '#bd9f63', tint: '#f4eddd' },
+  { id: 'rhythm',     name: 'Mauve', color: '#9d7f88', tint: '#efe6e8' },
 ];
 
 const p = (slug, name, type, cat, glass, powder, sizes, about, extra = {}) =>
