@@ -1,5 +1,5 @@
 import { PRODUCTS } from './catalog.js';
-import { CONFIG } from './config.js';
+import { CONFIG } from './config.js?v=2';
 
 export const MAX_QTY = 10;
 export const bySlug = new Map(PRODUCTS.map(p => [p.slug, p]));

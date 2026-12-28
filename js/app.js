@@ -1,8 +1,9 @@
+// ?v=2 makes browsers fetch these files again instead of mixing an old saved copy with new code. Raise it when their exports change.
 import { CATEGORIES, PRODUCTS } from './catalog.js';
-import { CONFIG } from './config.js';
+import { CONFIG } from './config.js?v=2';
 import { PAGES, LEARN, LEGAL } from './pages.js';
 import * as store from './store.js';
-import { $, $$, esc, usd, usdShort, totalsHtml, icon, photo, httpsUrl, mailto, postJson } from './util.js';
+import { $, $$, esc, usd, usdShort, totalsHtml, icon, photo, httpsUrl, mailto, postJson } from './util.js?v=2';
 import { checkout, received, forgetDraft } from './checkout.js';
 import * as auth from './auth.js';
 import { countVisit } from './visits.js';

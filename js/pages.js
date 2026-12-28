@@ -1,6 +1,6 @@
 /* Text pages. `body` is trusted HTML written here, never user input. */
-import { CONFIG } from './config.js';
-import { usdShort } from './util.js';
+import { CONFIG } from './config.js?v=2';
+import { usdShort } from './util.js?v=2';
 
 export const LEARN = ['about', 'label', 'making-of', 'index-az'];
 export const LEGAL = ['terms', 'privacy', 'shipping', 'refunds', 'disclaimer'];

@@ -1,9 +1,9 @@
 /* Checkout: collect the order, save it (webhook, or email as the fallback), then go to the hosted payment page.
    Card details are never typed into this site.                                                               */
-import { CONFIG } from './config.js';
+import { CONFIG } from './config.js?v=2';
 import * as store from './store.js';
 import * as auth from './auth.js';
-import { $, $$, esc, usd, totalsHtml, photo, httpsUrl, mailto, postJson } from './util.js';
+import { $, $$, esc, usd, totalsHtml, photo, httpsUrl, mailto, postJson } from './util.js?v=2';
 
 const DRAFT = 'cerulix.checkout', PENDING = 'cerulix.order';
 const STATES = 'AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split(' ');
