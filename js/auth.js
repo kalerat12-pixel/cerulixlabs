@@ -39,7 +39,7 @@ function supabaseBackend() {
   const must = ({ data, error }) => {
     if (!error) return data;
     console.error('Supabase:', error);
-    throw new AuthError(MESSAGES[error.code] ?? (error.name === 'AuthRetryableFetchError' ? 'We could not reach the account service. Check your connection and try again.' : 'That did not work. Please try again.'), error.code);
+    throw new AuthError(MESSAGES[error.code] ?? (error.status >= 500 ? 'The account service had a problem. Please try again in a few minutes. You can still check out as a guest.' : error.name === 'AuthRetryableFetchError' ? 'We could not reach the account service. Check your connection and try again.' : 'That did not work. Please try again.'), error.code);
   };
   const need = () => { if (!db) throw new AuthError('We could not load the account service. Reload the page and try again.'); return db; };
   const tidy = u => u && { id: u.id, email: u.email, name: u.user_metadata?.full_name ?? '' };
