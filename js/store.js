@@ -14,14 +14,15 @@ export function offerEnd() {
 }
 export const offerLive = (now = new Date()) => CONFIG.offer.active && now <= offerEnd();
 export const offerEndsText = () => offerEnd().toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-export const hasBogo = p => offerLive() && p.bogo;
+export const hasBogo = p => offerLive() && p.bogo && p.forSale;
 
 /* ---- bag: only slug, size and quantity are stored; prices always come from the catalog ---- */
 const clampQty = n => Math.min(MAX_QTY, Math.max(1, Math.floor(Number(n)) || 1));
 const sizeOf = (slug, label) => bySlug.get(slug)?.sizes.find(s => s.label === label);
+const canBuy = (slug, label) => bySlug.get(slug)?.forSale && sizeOf(slug, label)?.stock;
 const savedBag = read('cerulix.bag', []);
 let bag = (Array.isArray(savedBag) ? savedBag : [])
-  .filter(l => l && sizeOf(l.slug, l.size)?.stock)
+  .filter(l => l && canBuy(l.slug, l.size))
   .map(l => ({ slug: l.slug, size: l.size, qty: clampQty(l.qty) }));
 const savedList = read('cerulix.saved', []);
 let saved = (Array.isArray(savedList) ? savedList : []).filter(s => bySlug.has(s));
@@ -31,7 +32,7 @@ export const subscribe = fn => listeners.add(fn);
 const changed = () => { write('cerulix.bag', bag); write('cerulix.saved', saved); listeners.forEach(fn => fn()); };
 
 export function add(slug, size, qty = 1) {
-  if (!sizeOf(slug, size)?.stock) return false;
+  if (!canBuy(slug, size)) return false;
   const line = bag.find(l => l.slug === slug && l.size === size);
   if (line) line.qty = clampQty(line.qty + clampQty(qty)); else bag.push({ slug, size, qty: clampQty(qty) });
   changed(); return true;
@@ -41,6 +42,7 @@ export function setQty(slug, size, qty) {
   else { const line = bag.find(l => l.slug === slug && l.size === size); if (line) line.qty = clampQty(qty); }
   changed();
 }
+export function clearBag() { bag = []; changed(); }
 export const isSaved = slug => saved.includes(slug);
 export const savedItems = () => saved.map(s => bySlug.get(s));
 export function toggleSaved(slug) { saved = isSaved(slug) ? saved.filter(s => s !== slug) : [...saved, slug]; changed(); return isSaved(slug); }
@@ -54,5 +56,7 @@ export function summary() {
   return { lines, bottles: sum('qty') + sum('free'), total: sum('total'), savings: sum('value') };
 }
 
+export const isOfAge = () => read('cerulix.age', 0) >= CONFIG.ageGate.minimum;
+export const confirmAge = () => write('cerulix.age', CONFIG.ageGate.minimum);
 export const seenNotice = () => read('cerulix.notice', false);
 export const dismissNotice = () => write('cerulix.notice', true);

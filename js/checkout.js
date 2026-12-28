@@ -1,0 +1,108 @@
+/* Checkout: collect the order, save it (webhook, or email as the fallback), then go to the hosted payment page.
+   Card details are never typed into this site.                                                               */
+import { CONFIG } from './config.js';
+import * as store from './store.js';
+import { $, $$, esc, usd, photo, httpsUrl, mailto, postJson } from './util.js';
+
+const DRAFT = 'cerulix.checkout', PENDING = 'cerulix.order';
+const STATES = 'AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split(' ');
+const session = {
+  get: k => { try { return JSON.parse(sessionStorage.getItem(k)); } catch { return null; } },
+  set: (k, v) => { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch { /* storage off */ } },
+  drop: k => { try { sessionStorage.removeItem(k); } catch { /* storage off */ } },
+};
+
+/* What still has to be done before orders are real. An empty list means the checkout is live. */
+export function todo(lines) {
+  const c = CONFIG.checkout, list = [];
+  if (!httpsUrl(c.paymentUrl)) list.push('Set checkout.paymentUrl in js/config.js');
+  if (!httpsUrl(c.webhookUrl) && !c.orderEmail) list.push('Set checkout.webhookUrl or checkout.orderEmail in js/config.js');
+  lines.filter(l => l.product.sample).forEach(l => list.push(`Give ${l.product.name} its final details in js/catalog.js and remove sample: true`));
+  return list;
+}
+
+const FIELDS = [
+  ['name', 'Full name', 'text', 'name', v => v.length > 1 || 'Enter your full name.'],
+  ['email', 'Email', 'email', 'email', v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) || 'Enter an email address like name@example.com.'],
+  ['phone', 'Phone', 'tel', 'tel', v => /^1?\d{10}$/.test(v.replace(/[\s().+-]/g, '')) || 'Enter a 10-digit US phone number.'],
+  ['address1', 'Street address', 'text', 'shipping address-line1', v => v.length > 3 || 'Enter your street address.'],
+  ['address2', 'Apartment or suite (optional)', 'text', 'shipping address-line2', () => true],
+  ['city', 'City', 'text', 'shipping address-level2', v => v.length > 1 || 'Enter your city.'],
+  ['state', 'State', 'select', 'shipping address-level1', v => STATES.includes(v) || 'Choose your state.'],
+  ['zip', 'ZIP code', 'text', 'shipping postal-code', v => /^\d{5}(-\d{4})?$/.test(v) || 'Enter a 5-digit ZIP code.'],
+];
+const input = ([id, label, type, auto]) => `<div class="f f-${id}"><label for="co-${id}">${label}</label>${type === 'select'
+  ? `<select id="co-${id}" name="${id}" autocomplete="${auto}" aria-describedby="e-${id}"><option value="">Choose</option>${STATES.map(s => `<option>${s}</option>`).join('')}</select>`
+  : `<input id="co-${id}" name="${id}" type="${type}" autocomplete="${auto}" maxlength="200" aria-describedby="e-${id}" ${id === 'zip' ? 'inputmode="numeric"' : ''}>`}<p class="err" id="e-${id}"></p></div>`;
+
+const summaryHtml = ({ lines, total, savings }) => `<ul class="lines">${lines.map(l => `<li><img src="${photo(l.product)}" alt="" width="800" height="900"><div><h3>${l.product.name}</h3><p>${l.size} · ${usd(l.price)} × ${l.qty}</p>${l.free ? `<p class="gift"><b>+${l.free} free</b> to match</p>` : ''}</div><b>${usd(l.total)}</b></li>`).join('')}</ul>
+  <div class="sum">${savings ? `<p><span>Free items</span><span>worth ${usd(savings)}</span></p>` : ''}<p><span>Shipping</span><span>Free</span></p><p class="tot"><span>Total</span><span>${usd(total)}</span></p><p class="fine">Any sales tax is shown on the payment page.</p></div>`;
+
+const newId = () => 'CX-' + [...crypto.getRandomValues(new Uint8Array(5))].map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+function buildOrder(d) {
+  const { lines, total, savings } = store.summary();
+  const items = lines.map(l => ({ slug: l.slug, name: l.product.name, size: l.size, unitPrice: l.price, quantity: l.qty, freeQuantity: l.free, lineTotal: l.total }));
+  // The same cart and details keep the same order number, so a second try is not a second order.
+  const key = JSON.stringify([items, d]), before = session.get(PENDING);
+  const id = before?.key === key ? before.id : newId();
+  session.set(PENDING, { id, key });
+  const { terms, ...customer } = d;
+  return { id, placedAt: new Date().toISOString(), currency: 'USD', items, freeItemsValue: savings, shipping: 0, total, customer: { ...customer, country: 'US' }, termsAccepted: terms, termsVersion: CONFIG.legal.updated, status: 'awaiting payment' };
+}
+const asText = o => [`Order ${o.id}`, `Placed ${o.placedAt}`, '', ...o.items.map(i => `${i.quantity} x ${i.name}, ${i.size}, ${usd(i.lineTotal)}${i.freeQuantity ? ` (+${i.freeQuantity} free)` : ''}`), '', 'Shipping: free', `Total: ${usd(o.total)}`, '',
+  ...[o.customer.name, o.customer.email, o.customer.phone, o.customer.address1, o.customer.address2, `${o.customer.city}, ${o.customer.state} ${o.customer.zip}`].filter(Boolean), '', 'Accepted the terms and conditions: yes'].join('\n');
+const payLink = o => httpsUrl(CONFIG.checkout.paymentUrl.replace(/\{(order|total|cents|email)\}/g, (_, k) =>
+  encodeURIComponent({ order: o.id, total: o.total.toFixed(2), cents: Math.round(o.total * 100), email: o.customer.email }[k])));
+
+export function checkout(view) {
+  const sum = store.summary();
+  if (!sum.lines.length) { view.innerHTML = `<section class="shop solo"><div class="empty"><h1>Your cart is empty</h1><p>Add something before you check out.</p><a class="btn slim" href="#shop">Browse the collection</a></div></section>`; return; }
+  const left = todo(sum.lines), test = left.length > 0;
+  if (test) console.info('Checkout is in test mode. Still to do:\n- ' + left.join('\n- '));
+  view.innerHTML = `<section class="checkout"><div class="cohead"><h1>Checkout</h1>${test ? '<p class="draft" id="testNote"><b>We are not taking orders yet.</b> This checkout is in test mode. Nothing you enter is sent, and no card is charged.</p>' : ''}</div>
+    <form id="coForm" novalidate><fieldset><legend>Your details</legend>${FIELDS.slice(0, 3).map(input).join('')}</fieldset>
+      <fieldset><legend>Shipping address</legend><p class="fine">We ship within the United States.</p>${FIELDS.slice(3).map(input).join('')}</fieldset>
+      <div class="f agree"><label><input type="checkbox" name="terms" id="co-terms" aria-describedby="e-terms"><span>I agree to the <a href="#terms">terms and conditions</a> and have read the <a href="#refunds">refund policy</a> and <a href="#privacy">privacy policy</a>.</span></label><p class="err" id="e-terms"></p></div>
+      <button class="btn big" id="coPay">Proceed to card payment</button><p class="fine">You enter your card on our payment provider’s secure page, not here.</p><div id="coMsg" role="alert"></div></form>
+    <aside aria-labelledby="coSum"><h2 id="coSum">Order summary</h2>${summaryHtml(sum)}<p class="fine"><a href="#shop">Keep shopping</a></p></aside></section>`;
+
+  const form = $('#coForm'), draft = session.get(DRAFT) ?? {}, msg = $('#coMsg'), button = $('#coPay');
+  FIELDS.forEach(([id]) => { if (typeof draft[id] === 'string') form.elements[id].value = draft[id]; });
+  const values = () => Object.fromEntries([...FIELDS.map(([id]) => [id, form.elements[id].value.trim()]), ['terms', form.elements.terms.checked]]);
+  const check = (id, v) => {
+    const ok = id === 'terms' ? v || 'Tick the box to accept the terms and conditions.' : FIELDS.find(f => f[0] === id)[4](v);
+    $('#e-' + id).textContent = ok === true ? '' : ok; form.elements[id].setAttribute('aria-invalid', ok !== true); return ok === true;
+  };
+  form.oninput = e => { const { terms, ...keep } = values(); session.set(DRAFT, keep); if (form.elements[e.target.name]?.getAttribute('aria-invalid') === 'true') check(e.target.name, values()[e.target.name]); };
+  const lock = on => { button.disabled = on; button.textContent = on ? 'Saving your order…' : 'Proceed to card payment'; };
+
+  form.onsubmit = async e => {
+    e.preventDefault(); if (button.disabled) return;
+    const d = values(), bad = [...FIELDS.map(f => f[0]), 'terms'].filter(id => !check(id, d[id]));
+    msg.innerHTML = ''; if (bad.length) { form.elements[bad[0]].focus(); return; }
+    const order = buildOrder(d);
+    if (test) {
+      session.drop(PENDING);
+      msg.innerHTML = '<div class="box"><h3>The checkout works</h3><p>This was a test, so nothing was sent or charged. This is the order that would be saved before payment.</p><pre></pre></div>';
+      $('pre', msg).textContent = asText(order); return;
+    }
+    const pay = payLink(order), { webhookUrl, orderEmail } = CONFIG.checkout;
+    if (httpsUrl(webhookUrl)) {
+      lock(true);
+      try { await postJson(webhookUrl, { ...order, text: asText(order) }); location.assign(pay); return; }
+      catch (err) { console.error('Order webhook failed:', err); lock(false); }
+      if (!orderEmail) { msg.innerHTML = '<div class="box"><h3>We could not save your order</h3><p>You have not been charged. Check your connection and try again.</p></div>'; return; }
+    }
+    msg.innerHTML = `<div class="box"><h3>One more step</h3><p>Send us your order by email first, so we know where to ship it. Then go on to payment.</p><a class="btn slim" id="coMail" href="${esc(mailto(orderEmail, 'Order ' + order.id, asText(order)))}">Email my order</a><p>No email app? Copy this and send it to <b>${esc(orderEmail)}</b>.</p><pre></pre><a class="btn slim" id="coGo" href="${esc(pay)}" hidden>I sent it, go to payment</a></div>`;
+    $('pre', msg).textContent = asText(order);
+    const ready = () => { $('#coGo').hidden = false; };
+    $('#coMail').onclick = ready; $('pre', msg).oncopy = ready;
+  };
+}
+
+/* The payment page should send customers back to  https://your-domain/#order-received  */
+export function received(view) {
+  const id = session.get(PENDING)?.id;
+  if (id) { store.clearBag(); session.drop(PENDING); session.drop(DRAFT); }
+  view.innerHTML = `<section class="text"><h1>${id ? 'Thank you' : 'No recent order here'}</h1><p class="lead">${id ? 'Your payment provider will email you a receipt if the payment went through.' : 'We could not find a recent order in this browser.'}</p>${id ? `<p>Your order number is <b>${esc(id)}</b>. Keep it in case you need to contact us.</p>` : ''}<p><a class="btn slim" href="#shop">Back to the shop</a></p></section>`;
+}

@@ -1,6 +1,10 @@
-/* The whole range lives here. This is a design concept: nothing below is for sale.
-   sizes: [label, price, inStock]   glass: clear | amber   powder: color of the powder
-   After adding a product, re-run tools/render to create its photo.                    */
+/* The whole range lives here.
+   sizes: [label, price, inStock]   glass: clear | amber   powder: color of the powder in the placeholder picture
+   Photos: img/products/<slug>.webp, 800 x 900. Replace the file to change the picture.
+
+   Only skincare with `forSale: true` can go in the cart. It needs `ingredients` and `directions` as printed on
+   its label. `sample: true` keeps checkout in test mode until those details are final. Everything else is a
+   placeholder with an invented name and price, and cannot be ordered.                                         */
 
 export const CATEGORIES = [
   { id: 'structural', name: 'Structural', color: '#b3836b', tint: '#f3e9e2', about: 'Clay caps. The solid, load-bearing end of an imaginary shelf.' },
@@ -11,11 +15,12 @@ export const CATEGORIES = [
 ];
 
 const p = (slug, name, type, cat, glass, powder, sizes, about, extra = {}) =>
-  ({ slug, name, type, cat, glass, powder, sizes: sizes.map(([label, price, stock = true]) => ({ label, price, stock })), about, bogo: true, ...extra });
+  ({ slug, name, type, cat, glass, powder, sizes: sizes.map(([label, price, stock = true]) => ({ label, price, stock })), about, bogo: true, forSale: false, ...extra });
 const W = '#f3efe8';
 
 export const PRODUCTS = [
-  p('velorin', 'Velorin', 'Triple lattice compound', 'structural', 'clear', W, [['10mg', 82]], 'The house favorite. Velorin was the first name sketched for the range and set the tone for everything after it.', { pick: true }),
+  p('cerulix-serum', 'Cerulix Hydrating Barrier Serum', 'Hydrating face serum', 'structural', 'clear', W, [['30 ml', 82]], 'A light, hydrating serum for the face, made with glycerin and hyaluronic acid.', {
+    pick: true, forSale: true, sample: true, ingredients: 'Aqua, Glycerin, Hyaluronic Acid', directions: 'Apply 2 to 3 drops to clean skin.' }),
   p('cyrenth', 'Cyrenth', 'Tidal phase compound', 'cellular', 'clear', '#8fb0bf', [['100mg', 68]], 'A pale blue powder under a mist cap, drawn to look like sea ice in a jar.', { pick: true }),
   p('cx-amara', 'Cx-Amara', 'Folded ribbon compound', 'structural', 'clear', W, [['10mg', 78]], 'Two letters, a hyphen and a soft landing. Cx-Amara exists because the label needed a name with a gap in it.'),
   p('sylphane', 'Sylphane', 'Whisper chain compound', 'signal', 'clear', W, [['10mg', 48]], 'The lightest name in the catalog, set in the lightest italic.'),

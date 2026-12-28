@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CerulixLabs storefront concept</title>
-<meta name="claude:search" content="A storefront design concept for a fictional brand of glass vials. Visitors filter and search 32 products by color family, save favorites, open product pages and try a buy one get one cart. Checkout is switched off and nothing is for sale. Neutral stone, clay and sage look with 3D rendered vials. Also known as an ecommerce mockup or landing page concept.">
+<title>CerulixLabs</title>
+<meta name="claude:search" content="A skincare storefront with one hydrating serum and 31 placeholder listings. Visitors filter and search by color family, save favorites, add the serum to a cart and fill in a checkout form. Neutral stone, clay and sage look with 3D rendered placeholder bottles. Also known as an online shop.">
 <meta name="robots" content="noindex">
-<meta name="description" content="A storefront design concept with 32 vials in five color families. Nothing is for sale.">
+<meta name="description" content="Topical skincare from CerulixLabs.">
 <meta name="theme-color" content="#f6f5f2">
-<meta property="og:title" content="CerulixLabs storefront concept">
-<meta property="og:description" content="The quiet side of science. A storefront design concept. Nothing is for sale.">
+<meta property="og:title" content="CerulixLabs">
+<meta property="og:description" content="The quiet side of science. Topical skincare.">
 <meta property="og:image" content="img/og.jpg">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/familjen-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -21,7 +21,6 @@
   <p id="announcement"></p>
   <div class="marquee" id="marquee"></div>
 </div>
-<p class="notice" id="notice"></p>
 <div class="spectrum" aria-hidden="true"></div>
 <header>
   <a class="logo" href="#shop" aria-label="CerulixLabs home" data-mark></a>
@@ -39,11 +38,12 @@
 </header>
 <main id="view" tabindex="-1"><noscript><p style="padding:40px;text-align:center">This shop needs JavaScript to show its products.</p></noscript></main>
 <footer id="footer"></footer>
-<button class="fab" type="button" id="finderBtn" aria-label="Find a vial"><svg><use href="#i-chat"/></svg><span>Find a vial</span></button>
+<button class="fab" type="button" id="finderBtn" aria-label="Find a product"><svg><use href="#i-chat"/></svg><span>Find a product</span></button>
 <div class="storage" id="storage" hidden><p>Your cart and saved items are kept in this browser. No tracking cookies. See <a href="#privacy">Privacy</a>.</p><button type="button" id="storageOk">Got it</button></div>
 
 <dialog id="bag" class="drawer" aria-labelledby="bagTitle"></dialog>
 <dialog id="finder" class="finder" aria-labelledby="finderTitle"></dialog>
+<dialog id="gate" class="gate" aria-labelledby="gateTitle"></dialog>
 <p id="live" class="sr" role="status"></p>
 <p id="toast" class="toast" aria-hidden="true"></p>
 
