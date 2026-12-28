@@ -11,7 +11,7 @@ const VIEWS = {
   reset: { title: 'Choose a new password', lead: '', fields: ['password'], go: 'Save password' },
 };
 let current = null, typedEmail = '', done = () => {};
-export const isResetting = () => dialog.open && current === 'reset';
+export const keepOpen = () => dialog.open && (current === 'reset' || current === 'welcome');   // both open from an email link, which also changes the address
 export const closeAuth = () => { if (dialog.open) dialog.close(); };
 
 const top = title => `<div class="top"><h2 id="authTitle" tabindex="-1">${title}</h2><button type="button" class="round" data-close aria-label="Close">${icon('x')}</button></div>`;
@@ -45,7 +45,7 @@ export function openAuth(view = 'in', { note = '', after } = {}) {
     button.disabled = true; button.textContent = 'One moment…';
     try {
       if (view === 'in') { await auth.signIn(d); finish('Signed in'); }
-      else if (view === 'up') { if (await auth.signUp(d) === 'in') finish('Account created'); else message('Check your email', `We sent a link to <b>${esc(d.email)}</b>. Open it to finish creating your account.`); }
+      else if (view === 'up') { if (await auth.signUp(d) === 'in') finish('Welcome! Your account is ready'); else message('Check your email', `We sent a link to <b>${esc(d.email)}</b>. Open it to finish creating your account.`); }
       else if (view === 'forgot') {
         await auth.sendReset(d.email);
         if (DEMO) message('Your reset link', 'In the live store this arrives by email. In the demo, open it here.', { label: 'Open reset link', run: auth.followDemoLink });
@@ -61,6 +61,7 @@ export function openAuth(view = 'in', { note = '', after } = {}) {
   if (!dialog.open) dialog.showModal();
   (v.fields.map(id => e[id]).find(x => !x.value) ?? button).focus();
 }
+export const openWelcome = () => { if (!dialog.open) dialog.showModal(); message('Welcome to the team', `Thank you for signing up${auth.user()?.name ? ', ' + esc(auth.user().name.split(/\s+/)[0]) : ''}. Your account is ready.`); current = 'welcome'; };
 function message(title, html, action) {
   current = 'message';
   dialog.innerHTML = `${top(title)}<div class="said"><p>${html}</p><button type="button" class="btn big">${action?.label ?? 'Close'}</button></div>`;

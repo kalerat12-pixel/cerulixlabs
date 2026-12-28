@@ -19,11 +19,11 @@ export const CONFIG = {
   // Contact and wholesale forms. Leave both empty and the forms say that nothing was sent.
   forms: { webhookUrl: '', email: '' },
 
-  /* Customer accounts. Paste your Supabase project URL and its anon (or publishable) key, and run
-     supabase/schema.sql in that project once. Never the service_role or secret key: this file is public.
-     Until both are filled in, `demo: true` gives you working test accounts kept in your own browser.
+  /* Customer accounts, in the Supabase project "cerulixlabs". The publishable key is meant to be public.
+     Never put the service_role or secret key here. To go back to test accounts kept in your own browser,
+     set supabaseUrl to '' and leave `demo: true`.
      With `demo: false` and no Supabase, the account button is hidden.                                      */
-  accounts: { supabaseUrl: 'YOUR_SUPABASE_URL', supabaseAnonKey: 'YOUR_SUPABASE_ANON_KEY', demo: true },
+  accounts: { supabaseUrl: 'https://ojxteykteckyzrkfeove.supabase.co', supabaseAnonKey: 'sb_publishable_QwncU00uvmCnnQOTmSPw6g_3XSsbeKN', demo: true },
 
   ageGate: { active: true, minimum: 21 },
 

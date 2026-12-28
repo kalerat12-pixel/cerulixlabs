@@ -27,20 +27,25 @@ Before you announce it:
 
 Never put a secret key in these files. Everything here is public.
 
-## Turning on real customer accounts
+## Customer accounts
 
-Accounts run in demo mode until Supabase is connected. Demo accounts live only in the browser that made them, and no email is sent. Guests can always check out without an account.
+Accounts are real and live in the Supabase project `cerulixlabs`. Guests can always check out without one. The database is set up by `supabase/schema.sql` and `supabase/welcome-email.sql`, and the welcome email is `supabase/functions/welcome-email/index.ts`. Changing those files here does not change Supabase: they have to be run or deployed again.
 
-1. Create a project at supabase.com. In **SQL Editor**, paste all of `supabase/schema.sql` and run it. It creates the address and order tables, and the rules that stop customers seeing each other's data.
-2. In `js/config.js`, under `accounts`, paste the project URL and the **anon** or **publishable** key. Those are safe to publish. Never use the `service_role` or secret key: the site refuses it, but it would already be public.
-3. In Supabase, under **Authentication > URL Configuration**, set the Site URL to your site's address, ending in `/`, and add the same address to Redirect URLs. Password reset links need this.
-4. Under **Authentication**, connect your own email sender (custom SMTP). Supabase's built-in one is only for testing: it sends very few emails, and only to members of your project team.
-5. Set the minimum password length there to 8, to match the sign-up form.
-6. Sign up, reset your password and place a test order yourself. Then check that all of it shows in Supabase.
+Still to do in the Supabase dashboard before customers can sign up:
+
+1. **Authentication > URL Configuration.** Set Site URL to `https://kalerat12-pixel.github.io/cerulixlabs/` and add the same address to Redirect URLs. Email links go to the wrong place until this is done. Change both when you move to your own domain.
+2. **Email sender.** Supabase's built-in one only emails members of your Supabase team. Buy your domain, make an account at resend.com, verify the domain there and create an API key. Then turn on custom SMTP under Authentication > Emails: host `smtp.resend.com`, port `465`, username `resend`, password your API key.
+3. **Welcome email.** Under Edge Functions > Secrets add `RESEND_API_KEY`, `WELCOME_FROM` (for example `CerulixLabs <hello@cerulixlabs.com>`) and `SITE_URL` (your site's address, ending in `/`). It is sent once, when a customer confirms their address.
+4. Set the minimum password length to 8, to match the sign-up form.
+5. Sign up, reset your password and place a test order yourself.
+
+Never put the `service_role` key, a secret key or the Resend key in this repository. Everything here is public.
+
+Supabase pauses free projects that nobody uses for about a week, and accounts stop working until you restore it. A paid plan avoids that.
 
 A customer's order history shows what they submitted. It does not prove they paid. You can change an order's `status` to `paid` or `shipped` in the Supabase table editor, and the customer will see it.
 
-`js/vendor/` holds an unmodified copy of the Supabase library, loaded only once Supabase is connected.
+`js/vendor/` holds an unmodified copy of the Supabase library.
 
 ## Adding a product
 

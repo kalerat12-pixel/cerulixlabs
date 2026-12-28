@@ -5,7 +5,7 @@ import * as store from './store.js';
 import { $, $$, esc, usd, icon, photo, httpsUrl, mailto, postJson } from './util.js';
 import { checkout, received, forgetDraft } from './checkout.js';
 import * as auth from './auth.js';
-import { account, openAuth, closeAuth, isResetting } from './account.js';
+import { account, openAuth, openWelcome, closeAuth, keepOpen } from './account.js';
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const cat = id => CATEGORIES.find(c => c.id === id);
@@ -243,7 +243,7 @@ function render(id) {
 function route() {
   let id = decodeURIComponentSafe(location.hash.slice(1)) || 'shop';
   if (!store.bySlug.has(id) && !Object.hasOwn(routes, id) && !Object.hasOwn(PAGES, id)) id = 'shop';
-  bagEl.close(); finder.close(); closeMenu(); if (!isResetting()) closeAuth();
+  bagEl.close(); finder.close(); closeMenu(); if (!keepOpen()) closeAuth();
   if (id === current) { scrollTo(0, 0); return; }
   const first = current === null; if (!first) scrolls[current] = route.y ?? 0;
   const back = route.back; route.back = false; current = id;
@@ -297,6 +297,7 @@ acctBtn.onclick = () => { if (!auth.user()) openAuth('in', { after: say }); else
 const afterGate = fn => { const gate = $('#gate'); if (!gate.open) fn(); else gate.addEventListener('close', () => { if (store.isOfAge()) fn(); }); };
 auth.subscribe(event => {
   if (event === 'recovery') { afterGate(() => openAuth('reset', { after: say })); return; }
+  if (event === 'welcome') { afterGate(openWelcome); return; }
   if (event === 'badlink') { afterGate(() => openAuth('in', { after: say, note: 'That email link has expired or was already used. Sign in, or ask for a new one.' })); return; }
   if (!auth.user()) forgetDraft();   // a shared computer should not show the last customer's address
   paintAccount(); if (current === 'account') account(view, say); if (current === 'checkout') checkout(view);

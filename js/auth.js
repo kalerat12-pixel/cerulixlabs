@@ -16,7 +16,7 @@ export class AuthError extends Error { constructor(message, code) { super(messag
 
 let me = null; const listeners = new Set();
 export const user = () => me;
-export const subscribe = fn => listeners.add(fn);          // fn(event): 'user' or 'recovery'
+export const subscribe = fn => listeners.add(fn);          // fn(event): 'user', 'recovery', 'badlink' or 'welcome'
 const tell = event => listeners.forEach(fn => fn(event));
 const setUser = u => { const changed = u?.id !== me?.id; me = u; if (changed) tell('user'); };
 
@@ -30,6 +30,8 @@ const MESSAGES = {
   same_password: 'That is already your password. Choose a new one.',
   over_email_send_rate_limit: 'Too many emails were sent just now. Wait a while and try again.',
   over_request_rate_limit: 'Too many tries. Wait a few minutes and try again.',
+  email_address_not_authorized: 'We cannot send email to that address yet. You can still check out as a guest.',
+  email_address_invalid: 'That email address does not look right. Check it and try again.',
   signup_disabled: 'New accounts are closed at the moment.',
 };
 function supabaseBackend() {
@@ -44,13 +46,14 @@ function supabaseBackend() {
   return {
     async start() {
       const hash = new URLSearchParams(location.hash.slice(1));
+      const confirmed = hash.get('type') === 'signup' && hash.has('access_token');
       if (hash.get('error_code')) { linkError = hash.get('error_code'); history.replaceState(null, '', back); }
       await new Promise((ok, fail) => { const s = document.createElement('script'); s.src = new URL('./vendor/supabase-2.121.0.js', import.meta.url); s.onload = ok; s.onerror = () => fail(new Error('Supabase library did not load')); document.head.append(s); });
       // The implicit flow lets a customer open the email link on another device than the one they asked from.
       const client = window.supabase.createClient(httpsUrl(C.supabaseUrl), C.supabaseAnonKey, { auth: { flowType: 'implicit' } });
       client.auth.onAuthStateChange((event, session) => { setUser(tidy(session?.user) ?? null); if (event === 'PASSWORD_RECOVERY') setTimeout(tell, 0, 'recovery'); });
       db = client; must(await db.auth.getSession());
-      if (linkError) tell('badlink');
+      if (linkError) tell('badlink'); else if (confirmed && me) tell('welcome');
     },
     async signUp({ name, email, password }) { return must(await need().auth.signUp({ email, password, options: { data: { full_name: name }, emailRedirectTo: back } })).session ? 'in' : 'confirm'; },
     async signIn({ email, password }) { must(await need().auth.signInWithPassword({ email, password })); },
