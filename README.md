@@ -25,9 +25,13 @@ Before you announce it:
 - Place one real order yourself and check that it arrives.
 - Compare the amount paid with the order before you ship. Prices on a static page can be altered in the browser.
 
-Contact forms, wholesale forms and orders are emailed to `hello@cerulixlabs.com` by `supabase/functions/store-mail/index.ts`, with limits in `supabase/store-mail.sql` (each visitor: 5 messages and 10 orders an hour; the whole store: 30 messages and 40 orders a day). Read them at https://resend.com/inboxes. To get a copy somewhere else too, add a secret named `STORE_COPY_TO` in Supabase under Edge Functions > Secrets. Changing the files here does not change Supabase; they have to be deployed again.
+Contact forms, wholesale forms and orders are emailed to `hello@cerulixlabs.com` by `supabase/functions/store-mail/index.ts`, with limits in `supabase/store-mail.sql` (each visitor: 5 messages and 10 orders an hour; the whole store: 30 messages and 40 orders a day). Read them at https://resend.com/inboxes. Every order, guests included, is also saved to the database before the email is sent, and shows in the owner's dashboard. If the email then fails or runs over the limit, the order is kept (up to 500 a day) and the dashboard says so. To get a copy somewhere else too, add a secret named `STORE_COPY_TO` in Supabase under Edge Functions > Secrets. Changing the files here does not change Supabase; they have to be deployed again.
 
 Never put a secret key in these files. Everything here is public.
+
+## Visitor counter
+
+`js/visits.js` tells `supabase/functions/visit/index.ts` which page was opened and which site the visitor came from. There are no cookies. The visitor's network address and browser type are scrambled into a code that changes every day, and the address is not stored. Bots, and browsers that send a Global Privacy Control signal, are not counted. The numbers show in the owner's dashboard, and the privacy page explains it. Its database part is `supabase/orders-visits-agents.sql` in the dashboard's repository. To switch it off, set `visitsUrl` to `''` in `js/config.js` and remove "How we count visits" from `js/pages.js`.
 
 ## Domain
 

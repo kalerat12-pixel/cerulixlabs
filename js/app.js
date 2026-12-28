@@ -5,6 +5,7 @@ import * as store from './store.js';
 import { $, $$, esc, usd, icon, photo, httpsUrl, mailto, postJson } from './util.js';
 import { checkout, received, forgetDraft } from './checkout.js';
 import * as auth from './auth.js';
+import { countVisit } from './visits.js';
 import { account, openAuth, openWelcome, closeAuth, keepOpen } from './account.js';
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -125,7 +126,7 @@ function product(p) {
   };
   $$('input[name=size]').forEach(r => { r.onchange = () => { size = p.sizes.find(s => s.label === r.value); paint(); }; });
   $$('.step button').forEach(b => { b.onclick = () => { qty = Math.min(store.MAX_QTY, Math.max(1, qty + Number(b.dataset.d))); paint(); }; });
-  $('#addBtn').onclick = () => { if (store.add(p.slug, size.label, qty)) openBag(); };
+  $('#addBtn').onclick = () => { if (store.add(p.slug, size.label, qty)) { countVisit('+cart'); openBag(); } };
   paint();
 }
 
@@ -246,7 +247,7 @@ function route() {
   bagEl.close(); finder.close(); closeMenu(); if (!keepOpen()) closeAuth();
   if (id === current) { scrollTo(0, 0); return; }
   const first = current === null; if (!first) scrolls[current] = route.y ?? 0;
-  const back = route.back; route.back = false; current = id;
+  const back = route.back; route.back = false; current = id; countVisit(id);
   const go = () => { render(id); if (!first) { scrollTo({ top: back ? scrolls[id] ?? 0 : 0, behavior: 'instant' }); view.focus({ preventScroll: true }); } };
   if (!first && document.startViewTransition && !calm.matches) document.startViewTransition(go).ready.catch(() => { /* skipped by a faster click */ }); else go();
 }
@@ -269,7 +270,7 @@ document.addEventListener('click', e => {
     if (!route.clicked) route();
   }
   if (t.dataset.save) say(store.toggleSaved(t.dataset.save) ? 'Saved' : 'Removed from saved');
-  if (t.dataset.add && store.add(t.dataset.add, t.dataset.label)) openBag();
+  if (t.dataset.add && store.add(t.dataset.add, t.dataset.label)) { countVisit('+cart'); openBag(); }
   if (t.dataset.cat) { catalog.cat = t.dataset.cat; results(); }
   if ('clear' in t.dataset) { Object.assign(catalog, { q: '', cat: 'all' }); $('#q').value = ''; results(); $('#q').focus(); }
   if (t.dataset.line) store.setQty(t.dataset.line, t.dataset.label, Number(t.dataset.qty));
@@ -281,7 +282,7 @@ $('#finderBtn').onclick = () => { paintFinder(); finder.showModal(); };
 $('#learnBtn').onclick = e => { const m = $('#learnMenu'); m.hidden = !m.hidden; e.currentTarget.setAttribute('aria-expanded', !m.hidden); };
 $('.menu').addEventListener('keydown', e => { if (e.key === 'Escape') { closeMenu(); $('#learnBtn').focus(); } });
 $('#searchBtn').onclick = () => {
-  if (current !== 'shop') { route.clicked = true; route.y = scrollY; history.pushState(null, '', '#shop'); current = 'shop'; render('shop'); }
+  if (current !== 'shop') { route.clicked = true; route.y = scrollY; history.pushState(null, '', '#shop'); current = 'shop'; countVisit('shop'); render('shop'); }
   $('#bar').classList.add('open'); $('#q').focus({ preventScroll: true }); $('.shop').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' });
 };
 $('#storageOk').onclick = () => { store.dismissNotice(); $('#storage').hidden = true; };

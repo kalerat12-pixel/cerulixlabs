@@ -20,6 +20,10 @@ export const CONFIG = {
   // Contact and wholesale forms go straight to hello@cerulixlabs.com. If that fails, the customer is asked to email.
   forms: { webhookUrl: 'https://ojxteykteckyzrkfeove.supabase.co/functions/v1/store-mail', email: 'hello@cerulixlabs.com' },
 
+  // Counts visits for the owner's dashboard, without cookies and without storing who the visitor is.
+  // Only runs on cerulixlabs.com. Set to '' to switch it off.
+  visitsUrl: 'https://ojxteykteckyzrkfeove.supabase.co/functions/v1/visit',
+
   /* Customer accounts, in the Supabase project "cerulixlabs". The publishable key is meant to be public.
      Never put the service_role or secret key here. To go back to test accounts kept in your own browser,
      set supabaseUrl to '' and leave `demo: true`.

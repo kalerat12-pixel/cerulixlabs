@@ -1,4 +1,5 @@
 -- Limits how many emails the store's forms and checkout can send, so spam cannot use up the daily allowance.
+-- 'save' is how many orders can be saved to the database, which goes on after the order emails run out.
 -- Used by functions/store-mail/index.ts. Run after welcome-email.sql. Safe to run again.
 create schema if not exists private;
 create table if not exists private.mail_log (
@@ -11,8 +12,8 @@ alter table private.mail_log enable row level security;
 
 create or replace function public.allow_store_mail(p_kind text, p_sender text) returns boolean
 language plpgsql security definer set search_path = '' as $$
-declare per_hour int := case p_kind when 'order' then 10 else 5 end;
-        per_day  int := case p_kind when 'order' then 40 else 30 end;
+declare per_hour int := case when p_kind in ('order', 'save') then 10 else 5 end;
+        per_day  int := case p_kind when 'save' then 500 when 'order' then 40 else 30 end;
 begin
   perform pg_advisory_xact_lock(hashtext('store-mail'));
   delete from private.mail_log where sent_at < now() - interval '2 days';
