@@ -2,7 +2,7 @@ import { CATEGORIES, PRODUCTS } from './catalog.js';
 import { CONFIG } from './config.js';
 import { PAGES, LEARN, LEGAL } from './pages.js';
 import * as store from './store.js';
-import { $, $$, esc, usd, icon, photo, httpsUrl, mailto, postJson } from './util.js';
+import { $, $$, esc, usd, usdShort, totalsHtml, icon, photo, httpsUrl, mailto, postJson } from './util.js';
 import { checkout, received, forgetDraft } from './checkout.js';
 import * as auth from './auth.js';
 import { countVisit } from './visits.js';
@@ -118,7 +118,7 @@ function product(p) {
       ${p.forSale ? '<p class="fine">For external use only.</p>' : ''}
       ${p.forSale ? `<details open><summary>How to use</summary><p>${esc(p.directions)} Try a small area first, and stop if your skin gets irritated.</p></details>
       <details open><summary>Ingredients</summary><p>${esc(p.ingredients)}</p>${p.sample ? '<p class="fine">Sample list. The final ingredients will match the printed label.</p>' : ''}</details>
-      <details><summary>Shipping and returns</summary><p>See our <a href="#shipping">shipping policy</a> and <a href="#refunds">refund policy</a>.</p></details>`
+      <details><summary>Shipping and returns</summary><p>Shipping is ${usdShort(CONFIG.shipping.fee)}, or free on orders over ${usdShort(CONFIG.shipping.freeOver)}. See our <a href="#shipping">shipping policy</a> and <a href="#refunds">refund policy</a>.</p></details>`
     : `<details open><summary>About this placeholder</summary><p>${p.glass === 'amber' ? 'Amber' : 'Clear'} glass with ${c.name === 'Oat' ? 'an' : 'a'} ${c.name.toLowerCase()} cap.</p></details>`}
     </div>
   </article>
@@ -194,7 +194,7 @@ function text(id) {
 /* ---------- bag ---------- */
 const bagEl = $('#bag');
 function paintBag() {
-  const { lines, bottles, total, savings } = store.summary();
+  const { lines, bottles, ...sums } = store.summary();
   $('#bagCount').textContent = bottles; $('#bagCount').hidden = !bottles;
   $('#bagBtn').setAttribute('aria-label', bottles ? `Open cart, ${plural(bottles, 'item')}` : 'Open cart');
   const n = store.savedItems().length; $('#savedCount').textContent = n; $('#savedCount').hidden = !n;
@@ -204,7 +204,7 @@ function paintBag() {
   ${lines.length ? `<ul class="lines">${lines.map(l => `<li style="--t:${cat(l.product.cat).tint}"><img src="${photo(l.product)}" alt="" width="800" height="900"><div><h3><a href="#${l.slug}">${l.product.name}</a></h3><p>${l.size} · ${usd(l.price)}</p>
       <div class="step"><button type="button" data-k="m-${l.slug}-${l.size}" data-line="${l.slug}" data-label="${l.size}" data-qty="${l.qty - 1}" aria-label="${l.qty === 1 ? 'Remove' : 'One fewer'} ${esc(l.product.name)}">${icon(l.qty === 1 ? 'x' : 'minus')}</button><output>${l.qty}</output><button type="button" data-k="p-${l.slug}-${l.size}" data-line="${l.slug}" data-label="${l.size}" data-qty="${l.qty + 1}" ${l.qty >= store.MAX_QTY ? 'disabled' : ''} aria-label="One more ${esc(l.product.name)}">${icon('plus')}</button></div>
       ${l.free ? `<p class="gift"><b>+${l.free} free</b> to match</p>` : ''}</div><b>${usd(l.total)}</b></li>`).join('')}</ul>
-    <div class="sum">${savings ? `<p><span>Free items</span><span>worth ${usd(savings)}</span></p>` : ''}<p><span>Shipping</span><span>Free</span></p><p class="tot"><span>Total</span><span>${usd(total)}</span></p><a class="btn big" id="pay" data-k="pay" href="#checkout">Check out</a></div>`
+    <div class="sum">${totalsHtml(sums, CONFIG.shipping.freeOver)}<a class="btn big" id="pay" data-k="pay" href="#checkout">Check out</a></div>`
   : `<div class="empty"><h3>Your cart is empty</h3><p>${store.offerLive() ? 'Add an eligible product and its twin comes free.' : 'Everything you add will wait for you here.'}</p><button type="button" class="btn slim" data-close>Keep browsing</button></div>`}`;
   if (focus) ($(`[data-k="${CSS.escape(focus)}"]:not(:disabled)`, bagEl) ?? $('[data-close]', bagEl)).focus();
 }

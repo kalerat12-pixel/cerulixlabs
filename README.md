@@ -5,7 +5,7 @@ A static store: plain HTML, CSS and JavaScript, no build step. Pushing to `main`
 | To change | Edit |
 | --- | --- |
 | Products, prices, ingredients | `js/catalog.js` |
-| Payment link, order webhook, accounts, offer, business details | `js/config.js` |
+| Payment link, order webhook, accounts, shipping fee, offer, business details | `js/config.js` |
 | Terms, privacy, shipping, refunds, FAQ | `js/pages.js` |
 | Photos | `img/products/<slug>.webp`, 800 x 900 (the serum is `cerulix-serum.webp`) |
 
@@ -22,6 +22,7 @@ Before you announce it:
 
 - Fill in `legal` in `js/config.js`, have the legal pages reviewed, then set `draft: false`.
 - Buy one, get one is off. Set `offer.active` to `true` only if you want to give a free serum with every one sold.
+- The order total already includes shipping (`shipping` in `js/config.js`), so do not add shipping again on the payment page.
 - Place one real order yourself and check that it arrives.
 - Compare the amount paid with the order before you ship. Prices on a static page can be altered in the browser.
 

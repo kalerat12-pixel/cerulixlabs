@@ -3,7 +3,7 @@
 import { CONFIG } from './config.js';
 import * as store from './store.js';
 import * as auth from './auth.js';
-import { $, $$, esc, usd, photo, httpsUrl, mailto, postJson } from './util.js';
+import { $, $$, esc, usd, totalsHtml, photo, httpsUrl, mailto, postJson } from './util.js';
 
 const DRAFT = 'cerulix.checkout', PENDING = 'cerulix.order';
 const STATES = 'AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split(' ');
@@ -39,21 +39,21 @@ export const input = ([id, label, type, auto], p = 'co') => `<div class="f f-${i
   ? `<select id="${p}-${id}" name="${id}" autocomplete="${auto}" aria-describedby="${p}-e-${id}"><option value="">Choose</option>${STATES.map(s => `<option>${s}</option>`).join('')}</select>`
   : `<input id="${p}-${id}" name="${id}" type="${type}" autocomplete="${auto}" maxlength="200" aria-describedby="${p}-e-${id}" ${id === 'zip' ? 'inputmode="numeric"' : ''}>`}<p class="err" id="${p}-e-${id}"></p></div>`;
 
-const summaryHtml = ({ lines, total, savings }) => `<ul class="lines">${lines.map(l => `<li><img src="${photo(l.product)}" alt="" width="800" height="900"><div><h3>${l.product.name}</h3><p>${l.size} · ${usd(l.price)} × ${l.qty}</p>${l.free ? `<p class="gift"><b>+${l.free} free</b> to match</p>` : ''}</div><b>${usd(l.total)}</b></li>`).join('')}</ul>
-  <div class="sum">${savings ? `<p><span>Free items</span><span>worth ${usd(savings)}</span></p>` : ''}<p><span>Shipping</span><span>Free</span></p><p class="tot"><span>Total</span><span>${usd(total)}</span></p><p class="fine">Any sales tax is shown on the payment page.</p></div>`;
+const summaryHtml = ({ lines, ...sums }) => `<ul class="lines">${lines.map(l => `<li><img src="${photo(l.product)}" alt="" width="800" height="900"><div><h3>${l.product.name}</h3><p>${l.size} · ${usd(l.price)} × ${l.qty}</p>${l.free ? `<p class="gift"><b>+${l.free} free</b> to match</p>` : ''}</div><b>${usd(l.total)}</b></li>`).join('')}</ul>
+  <div class="sum">${totalsHtml(sums, CONFIG.shipping.freeOver)}<p class="fine">Any sales tax is shown on the payment page.</p></div>`;
 
 const newId = () => 'CX-' + [...crypto.getRandomValues(new Uint8Array(5))].map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
 function buildOrder(d, test) {
-  const { lines, total, savings } = store.summary();
+  const { lines, shipping, total, savings } = store.summary();
   const items = lines.map(l => ({ slug: l.slug, name: l.product.name, size: l.size, unitPrice: l.price, quantity: l.qty, freeQuantity: l.free, lineTotal: l.total }));
   // The same cart and details keep the same order number, so a second try is not a second order.
   const key = JSON.stringify([items, d]), before = session.get(PENDING);
   const id = before?.key === key ? before.id : newId();
   session.set(PENDING, { id, key, test });
   const { terms, ...customer } = d;
-  return { id, placedAt: new Date().toISOString(), currency: 'USD', items, freeItemsValue: savings, shipping: 0, total, customer: { ...customer, country: 'US' }, termsAccepted: terms, termsVersion: CONFIG.legal.updated, status: 'awaiting payment' };
+  return { id, placedAt: new Date().toISOString(), currency: 'USD', items, freeItemsValue: savings, shipping, total, customer: { ...customer, country: 'US' }, termsAccepted: terms, termsVersion: CONFIG.legal.updated, status: 'awaiting payment' };
 }
-const asText = o => [`Order ${o.id}`, `Placed ${o.placedAt}`, '', ...o.items.map(i => `${i.quantity} x ${i.name}, ${i.size}, ${usd(i.lineTotal)}${i.freeQuantity ? ` (+${i.freeQuantity} free)` : ''}`), '', 'Shipping: free', `Total: ${usd(o.total)}`, '',
+const asText = o => [`Order ${o.id}`, `Placed ${o.placedAt}`, '', ...o.items.map(i => `${i.quantity} x ${i.name}, ${i.size}, ${usd(i.lineTotal)}${i.freeQuantity ? ` (+${i.freeQuantity} free)` : ''}`), '', `Shipping: ${o.shipping ? usd(o.shipping) : 'free'}`, `Total: ${usd(o.total)}`, '',
   ...[o.customer.name, o.customer.email, o.customer.phone, o.customer.address1, o.customer.address2, `${o.customer.city}, ${o.customer.state} ${o.customer.zip}`].filter(Boolean), '', 'Accepted the terms and conditions: yes'].join('\n');
 const payLink = o => httpsUrl(CONFIG.checkout.paymentUrl.replace(/\{(order|total|cents|email)\}/g, (_, k) =>
   encodeURIComponent({ order: o.id, total: o.total.toFixed(2), cents: Math.round(o.total * 100), email: o.customer.email }[k])));

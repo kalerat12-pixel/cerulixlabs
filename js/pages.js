@@ -1,9 +1,11 @@
 /* Text pages. `body` is trusted HTML written here, never user input. */
 import { CONFIG } from './config.js';
+import { usdShort } from './util.js';
 
 export const LEARN = ['about', 'label', 'making-of', 'index-az'];
 export const LEGAL = ['terms', 'privacy', 'shipping', 'refunds', 'disclaimer'];
 
+const FEE = usdShort(CONFIG.shipping.fee), FREE_OVER = usdShort(CONFIG.shipping.freeOver);
 const L = CONFIG.legal, missing = what => `<mark>${what} to be added</mark>`;
 const business = L.business || missing('business name'), address = L.address || missing('business address'), state = L.state || missing('state');
 const email = L.email ? `<a href="mailto:${L.email}">${L.email}</a>` : missing('contact email');
@@ -26,6 +28,7 @@ export const PAGES = {
     ...(CONFIG.offer.active ? [['How does buy one, get one work?', 'Add an eligible product to the cart and a matching one appears beside it for free. It repeats on every pair.']] : []),
     ['Do I need an account?', 'No, you can check out as a guest. With an account we fill in your saved address, and you can see your past orders.'],
     ['How do I pay?', 'You fill in your details here, then enter your card on our payment provider’s own page. We never see your card number.'],
+    ['How much is shipping?', `${FEE} per order, or free on orders over ${FREE_OVER}.`],
     ['Where do you ship?', `Within the United States. See the <a href="#shipping">shipping policy</a>.`] ] },
   terms: { title: 'Terms and conditions', nav: 'Terms and conditions', lead: 'The rules for using this site and buying from it.', body: `
     <h2>Who we are</h2><p>This site is run by ${business} (“we”, “us”). By placing an order you agree to these terms.</p>
@@ -46,7 +49,7 @@ export const PAGES = {
     <h2>Your choices</h2><p>You can ask us for a copy of your information, or ask us to correct or delete it, including your account. Some records have to be kept by law. Depending on your state, you may have more rights.</p>${contact}` },
   shipping: { title: 'Shipping policy', nav: 'Shipping policy', lead: 'Where we ship, how long it takes and what it costs.', body: `
     <h2>Where</h2><p>We ship to addresses in the United States.</p>
-    <h2>Cost</h2><p>Shipping is free while the free shipping offer is shown on this site. Otherwise the cost is shown before you pay.</p>
+    <h2>Cost</h2><p>Shipping is a flat ${FEE} per order. It is free when the products in your order come to more than ${FREE_OVER}, before tax. You see the cost in your cart before you pay.</p>
     <h2>Time</h2><p>We usually pack orders within ${L.handling}. Delivery usually takes another ${L.transit}. These are estimates. If we cannot ship on time, we will tell you, and you can cancel for a full refund.</p>
     <h2>Lost or damaged packages</h2><p>Tell us as soon as you can, with your order number and a photo of any damage. We will send a replacement or refund you.</p>${contact}` },
   refunds: { title: 'Refund policy', nav: 'Refund policy', lead: 'What you can return, and how you get your money back.', body: `

@@ -75,9 +75,9 @@ const STATUS = { submitted: 'Submitted', test: 'Test order' };
 const label = s => STATUS[s] ?? String(s).charAt(0).toUpperCase() + String(s).slice(1);
 const day = d => new Date(d).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
 function orderHtml(o, i) {
-  const s = o.ship_to ?? {};
+  const s = o.ship_to ?? {}, shipping = Number(o.total) - o.items.reduce((n, l) => n + Number(l.lineTotal), 0);
   return `<details class="order" ${i ? '' : 'open'}><summary><span><b>${day(o.placed_at)}</b><small>${esc(o.id)}</small></span><span><b>${usd(Number(o.total))}</b><small>${esc(label(o.status))}</small></span></summary>
-    <ul>${o.items.map(l => `<li><span>${esc(l.name)}, ${esc(l.size)} × ${Number(l.quantity)}${Number(l.freeQuantity) ? ` <em>+${Number(l.freeQuantity)} free</em>` : ''}</span><span>${usd(Number(l.lineTotal))}</span></li>`).join('')}</ul>
+    <ul>${o.items.map(l => `<li><span>${esc(l.name)}, ${esc(l.size)} × ${Number(l.quantity)}${Number(l.freeQuantity) ? ` <em>+${Number(l.freeQuantity)} free</em>` : ''}</span><span>${usd(Number(l.lineTotal))}</span></li>`).join('')}${shipping > 0.004 ? `<li><span>Shipping</span><span>${usd(shipping)}</span></li>` : ''}</ul>
     <p>Ship to ${[s.name, s.address1, s.address2, s.city, `${s.state ?? ''} ${s.zip ?? ''}`.trim()].filter(Boolean).map(esc).join(', ')}</p></details>`;
 }
 export async function account(view, say) {

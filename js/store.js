@@ -16,6 +16,10 @@ export const offerLive = (now = new Date()) => CONFIG.offer.active && now <= off
 export const offerEndsText = () => offerEnd().toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 export const hasBogo = p => offerLive() && p.bogo && p.forSale;
 
+/* ---- shipping ---- */
+const { fee = 0, freeOver = 0 } = CONFIG.shipping ?? {};
+export const shippingFor = subtotal => subtotal > 0 && subtotal <= freeOver ? fee : 0;
+
 /* ---- bag: only slug, size and quantity are stored; prices always come from the catalog ---- */
 const clampQty = n => Math.min(MAX_QTY, Math.max(1, Math.floor(Number(n)) || 1));
 const sizeOf = (slug, label) => bySlug.get(slug)?.sizes.find(s => s.label === label);
@@ -53,7 +57,8 @@ export function summary() {
     return { ...l, product, price, free, total: price * l.qty, value: price * free };
   });
   const sum = key => lines.reduce((n, l) => n + l[key], 0);
-  return { lines, bottles: sum('qty') + sum('free'), total: sum('total'), savings: sum('value') };
+  const subtotal = sum('total'), shipping = shippingFor(subtotal);
+  return { lines, bottles: sum('qty') + sum('free'), subtotal, shipping, total: Math.round((subtotal + shipping) * 100) / 100, savings: sum('value') };
 }
 
 export const isOfAge = () => read('cerulix.age', 0) >= CONFIG.ageGate.minimum;
