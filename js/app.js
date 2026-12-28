@@ -64,7 +64,7 @@ function shop() {
     <div class="copy"><h1 id="heroTitle"><span>${CONFIG.slogan[0]}</span> ${CONFIG.slogan[1]}</h1>
       <div class="sub"><p class="lead">Cerulix Hydrating Barrier Serum, 30 ml.</p>
       ${live ? `<p class="fine">Same product, same size. Through ${store.offerEndsText()}.</p>` : ''}
-      <ul class="trust"><li>${icon('info')}For External<br>Use Only</li></ul></div></div>
+      <p class="fine">For external use only</p></div></div>
   </section>
   <section class="shop" aria-labelledby="shopTitle">
     <div class="shophead">
