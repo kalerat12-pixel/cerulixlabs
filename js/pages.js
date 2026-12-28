@@ -21,7 +21,7 @@ export const PAGES = {
     <h2>Glass and metal</h2><p>The vial is one curve spun around its center, then given real glass thickness. The collar is brushed metal and the cap is satin plastic.</p>
     <h2>Light</h2><p>Product shots use one large soft light and one narrow one, which draws the long highlight down the shoulder. The wide shots add a low sun shining past modeled leaves.</p>
     <h2>Color</h2><p>The block, wall and cap all come from the cap color, mixed with different amounts of warm gray so the page stays calm.</p>` },
-  'index-az': { title: 'Every name, A to Z', nav: 'Name index', lead: 'All 32 names in one list.', body: '' },
+  'index-az': { title: 'Every name, A to Z', nav: 'Name index', lead: 'All 20 names in one list.', body: '' },
   faq: { title: 'Common questions', nav: 'FAQ', lead: 'The short answers.', faq: [
     ['What can I order?', 'Cerulix Hydrating Barrier Serum. Items marked “Placeholder” are not for sale.'],
     ['How do I use the serum?', 'Apply 2 to 3 drops to clean skin. It is for external use only. Try a small area first, and stop if your skin gets irritated.'],
