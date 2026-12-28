@@ -17,7 +17,7 @@ export const PAGES = {
     <h2>Structural, in clay</h2><p>Heavy names with hard consonants, such as <a href="#brenolith">Brenolith</a> and <a href="#marrowyn">Marrowyn</a>.</p>
     <h2>Cellular, in mist</h2><p>Cool and watery. <a href="#cyrenth">Cyrenth</a> has the blue powder to match.</p>
     <h2>Signal, in sage</h2><p>Light names that sound like someone speaking quietly, such as <a href="#sylphane">Sylphane</a>.</p>
-    <h2>Kinetic, in oat</h2><p>Warm and quick. <a href="#ferrowyn">Ferrowyn</a>, in amber glass, is the best looking of them.</p>
+    <h2>Kinetic, in oat</h2><p>Warm and quick. <a href="#ferrowyn">Ferrowyn</a> is the best looking of them.</p>
     <h2>Rhythm, in mauve</h2><p>Evening words. Start with <a href="#duskarin">Duskarin</a>.</p>` },
   label: { title: 'How the placeholder label is built', nav: 'Reading a label', lead: 'One stripe, one name, one number. Everything else stays small.', body: `
     <ol><li><b>The stripe</b> repeats the cap color, so a vial still says which family it belongs to with the cap out of frame.</li><li><b>The name</b> is set in Instrument Serif italic, as large as the glass allows.</li><li><b>The line below</b> is DM Mono, which gives it a filing-cabinet feel.</li><li><b>The number</b> is decoration. It fills the space where a size would go.</li><li><b>The corner</b> says “Concept design” on every placeholder vial.</li></ol>` },
