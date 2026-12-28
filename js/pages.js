@@ -30,23 +30,25 @@ export const PAGES = {
     ['What can I order?', 'Cerulix Hydrating Barrier Serum. Items marked “Placeholder” are not for sale.'],
     ['How do I use the serum?', 'Apply 2 to 3 drops to clean skin. It is for external use only. Try a small area first, and stop if your skin gets irritated.'],
     ['How does buy one, get one work?', `Add an eligible product to the cart and a matching one appears beside it for free. It repeats on every pair.`],
+    ['Do I need an account?', 'No, you can check out as a guest. With an account we fill in your saved address, and you can see your past orders.'],
     ['How do I pay?', 'You fill in your details here, then enter your card on our payment provider’s own page. We never see your card number.'],
     ['Where do you ship?', `Within the United States. See the <a href="#shipping">shipping policy</a>.`] ] },
   terms: { title: 'Terms and conditions', nav: 'Terms and conditions', lead: 'The rules for using this site and buying from it.', body: `
     <h2>Who we are</h2><p>This site is run by ${business} (“we”, “us”). By placing an order you agree to these terms.</p>
     <h2>Who can order</h2><p>You must be at least ${CONFIG.ageGate.minimum} years old and have a shipping address in the United States.</p>
     <h2>Our products</h2><p>We sell cosmetic products for external use on the skin. They are not drugs and are not intended to diagnose, treat, cure or prevent any disease. Do not swallow or inject them. Read the ingredients before use, and do not use a product if you are allergic to anything in it.</p><p>Items marked “Placeholder” are not for sale, and we do not accept orders for them.</p>
+    <h2>Your account</h2><p>You do not need an account to order. If you make one, use your own email, keep your password private, and tell us if you think someone else has used it.</p>
     <h2>Orders and prices</h2><p>Prices are in US dollars. Your order is accepted when we confirm that it has shipped. We may cancel and fully refund an order if an item is out of stock, if a price was clearly wrong, or if the amount paid does not match the order.</p>
     <h2>Payment</h2><p>Card payments are handled by a separate payment provider under its own terms. We do not receive or store your full card number.</p>
     <h2>Shipping, returns and refunds</h2><p>Our <a href="#shipping">shipping policy</a> and <a href="#refunds">refund policy</a> are part of these terms.</p>
     <h2>Liability</h2><p>As far as the law allows, our liability for an order is limited to the amount you paid for it. Nothing in these terms limits rights that the law does not let us limit.</p>
     <h2>Governing law</h2><p>These terms are governed by the laws of ${state}, without affecting consumer rights in the state where you live.</p>${contact}` },
   privacy: { title: 'Privacy policy', nav: 'Privacy policy', lead: 'What we collect, why, and who sees it.', body: `
-    <h2>What you give us</h2><p>When you place an order: your name, email, phone number, shipping address and what you ordered. When you write to us: whatever you put in the form.</p>
+    <h2>What you give us</h2><p>When you place an order: your name, email, phone number, shipping address and what you ordered. When you write to us: whatever you put in the form. If you create an account: your name, email, password, default shipping address and order history. Our account provider stores your password in scrambled (hashed) form, and we cannot see it.</p>
     <h2>How we use it</h2><p>To deliver your order, answer you, handle returns, prevent fraud, and keep the records the law requires. We do not sell your personal information.</p>
-    <h2>Who receives it</h2><p>The services that store our orders and messages, our payment provider, and the carrier that delivers your package. Each gets only what it needs. Your card details go straight to the payment provider.</p>
-    <h2>What stays in your browser</h2><p>Your cart, saved items, age confirmation and closed notices are kept in local storage. What you type at checkout or in a form is kept until you close the tab, so you do not lose it. This site sets no advertising or analytics cookies.</p>
-    <h2>Your choices</h2><p>You can ask us for a copy of your information, or ask us to correct or delete it. Some records have to be kept by law. Depending on your state, you may have more rights.</p>${contact}` },
+    <h2>Who receives it</h2><p>The services that store our orders, messages and customer accounts, our payment provider, and the carrier that delivers your package. Each gets only what it needs. Your card details go straight to the payment provider.</p>
+    <h2>What stays in your browser</h2><p>Your cart, saved items, age confirmation, closed notices and sign-in are kept in local storage. What you type at checkout or in a form is kept until you close the tab, so you do not lose it. This site sets no advertising or analytics cookies.</p>
+    <h2>Your choices</h2><p>You can ask us for a copy of your information, or ask us to correct or delete it, including your account. Some records have to be kept by law. Depending on your state, you may have more rights.</p>${contact}` },
   shipping: { title: 'Shipping policy', nav: 'Shipping policy', lead: 'Where we ship, how long it takes and what it costs.', body: `
     <h2>Where</h2><p>We ship to addresses in the United States.</p>
     <h2>Cost</h2><p>Shipping is free while the free shipping offer is shown on this site. Otherwise the cost is shown before you pay.</p>

@@ -3,7 +3,9 @@ import { CONFIG } from './config.js';
 import { PAGES, LEARN, LEGAL } from './pages.js';
 import * as store from './store.js';
 import { $, $$, esc, usd, icon, photo, httpsUrl, mailto, postJson } from './util.js';
-import { checkout, received } from './checkout.js';
+import { checkout, received, forgetDraft } from './checkout.js';
+import * as auth from './auth.js';
+import { account, openAuth, closeAuth, isResetting } from './account.js';
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const cat = id => CATEGORIES.find(c => c.id === id);
@@ -223,25 +225,25 @@ function frame() {
   $('#learnMenu').innerHTML = LEARN.map(l => `<a href="#${l}">${PAGES[l].nav}</a>`).join('');
   const col = (title, links) => `<div><h2>${title}</h2>${links.map(([h, t]) => `<a href="#${h}">${t}</a>`).join('')}</div>`, nav = ids => ids.map(i => [i, PAGES[i].nav]);
   $('#footer').innerHTML = `<div class="cols"><div class="id"><a class="logo" href="#shop" aria-label="CerulixLabs home">${mark('-light')}</a><p class="slogan">${CONFIG.slogan.join(' ')}</p><div class="use"><h2>${icon('info')}For your skin only</h2><p>Our products are cosmetics for external use. Do not swallow or inject them. Items marked “Placeholder” have invented names and prices and are not for sale.</p></div></div>
-    ${col('Products', [['shop', 'All products'], ...(live ? [['offer', 'Buy one, get one']] : []), ['wholesale', 'Wholesale']])}${col('Company', [['contact', 'Contact'], ['saved', 'Saved items']])}${col('Learn', nav(LEARN))}${col('Support', nav(['faq']))}${col('Legal', nav(LEGAL))}</div>
+    ${col('Products', [['shop', 'All products'], ...(live ? [['offer', 'Buy one, get one']] : []), ['wholesale', 'Wholesale']])}${col('Company', [['contact', 'Contact'], ['saved', 'Saved items'], ...(auth.mode === 'off' ? [] : [['account', 'My account']])])}${col('Learn', nav(LEARN))}${col('Support', nav(['faq']))}${col('Legal', nav(LEGAL))}</div>
     <div class="base"><p class="pay">${CONFIG.payments.map(p => `<span>${p}</span>`).join('')}</p><p>${icon('info')}Card payments happen on our payment provider’s page</p></div>
     <p class="legal">© ${new Date().getFullYear()} ${CONFIG.legal.business || CONFIG.brand}.</p>`;
   $('#storage').hidden = store.seenNotice();
 }
 
 /* ---------- routing: #slug opens a product, #page opens a page ---------- */
-const routes = { shop, offer, saved, wholesale: () => form('wholesale'), contact: () => form('contact'), checkout: () => checkout(view), 'order-received': () => received(view) };
+const routes = { shop, offer, saved, wholesale: () => form('wholesale'), contact: () => form('contact'), checkout: () => checkout(view), account: () => account(view, say), 'order-received': () => received(view) };
 let current = null; const scrolls = {};
 function render(id) {
   const p = store.bySlug.get(id);
   if (p) product(p); else if (routes[id]) routes[id](); else text(id);
-  document.title = `${p?.name ?? PAGES[id]?.nav ?? { offer: 'Buy one, get one', saved: 'Saved', wholesale: 'Wholesale', contact: 'Contact', checkout: 'Checkout', 'order-received': 'Order received' }[id] ?? 'Shop'} | ${CONFIG.brand}`;
+  document.title = `${p?.name ?? PAGES[id]?.nav ?? { offer: 'Buy one, get one', saved: 'Saved', wholesale: 'Wholesale', contact: 'Contact', checkout: 'Checkout', account: 'My account', 'order-received': 'Order received' }[id] ?? 'Shop'} | ${CONFIG.brand}`;
   $$('header nav a').forEach(a => a.getAttribute('href') === '#' + id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
 }
 function route() {
   let id = decodeURIComponentSafe(location.hash.slice(1)) || 'shop';
   if (!store.bySlug.has(id) && !Object.hasOwn(routes, id) && !Object.hasOwn(PAGES, id)) id = 'shop';
-  bagEl.close(); finder.close(); closeMenu();
+  bagEl.close(); finder.close(); closeMenu(); if (!isResetting()) closeAuth();
   if (id === current) { scrollTo(0, 0); return; }
   const first = current === null; if (!first) scrolls[current] = route.y ?? 0;
   const back = route.back; route.back = false; current = id;
@@ -259,7 +261,8 @@ const closeMenu = () => { $('#learnMenu').hidden = true; $('#learnBtn').setAttri
 document.addEventListener('click', e => {
   const t = e.target.closest('a,button'); if (!e.target.closest('.menu')) closeMenu();
   if (!t) { if (e.target === bagEl || e.target === finder) e.target.close(); return; }
-  if (t.matches('a[href^="#"]')) {
+  if (t.dataset.auth) openAuth(t.dataset.auth, { after: say });
+  if (t.matches('a[href^="#"]:not([target])')) {
     route.clicked = t.getAttribute('href') !== location.hash; route.y = scrollY;
     if (t.dataset.size) wantedSize = t.dataset.size;
     if (t.dataset.goCat) { catalog.cat = t.dataset.goCat; catalog.q = ''; }
@@ -284,6 +287,21 @@ $('#searchBtn').onclick = () => {
 $('#storageOk').onclick = () => { store.dismissNotice(); $('#storage').hidden = true; };
 store.subscribe(() => { paintBag(); if (current === 'saved') saved(); if (current === 'checkout') checkout(view); });
 
+/* ---------- account ---------- */
+const acctBtn = $('#acctBtn');
+function paintAccount() {
+  const u = auth.user(); acctBtn.hidden = auth.mode === 'off'; acctBtn.classList.toggle('in', Boolean(u));
+  acctBtn.setAttribute('aria-label', u ? 'My account' : 'Sign in'); $('span', acctBtn).textContent = u ? 'Account' : 'Sign in';
+}
+acctBtn.onclick = () => { if (!auth.user()) openAuth('in', { after: say }); else if (current === 'account') scrollTo(0, 0); else { route.clicked = true; route.y = scrollY; location.hash = '#account'; } };
+const afterGate = fn => { const gate = $('#gate'); if (!gate.open) fn(); else gate.addEventListener('close', () => { if (store.isOfAge()) fn(); }); };
+auth.subscribe(event => {
+  if (event === 'recovery') { afterGate(() => openAuth('reset', { after: say })); return; }
+  if (event === 'badlink') { afterGate(() => openAuth('in', { after: say, note: 'That email link has expired or was already used. Sign in, or ask for a new one.' })); return; }
+  if (!auth.user()) forgetDraft();   // a shared computer should not show the last customer's address
+  paintAccount(); if (current === 'account') account(view, say); if (current === 'checkout') checkout(view);
+});
+
 /* ---------- age check ---------- */
 function ageGate() {
   const { active, minimum } = CONFIG.ageGate, gate = $('#gate'); if (!active || store.isOfAge()) return;
@@ -296,4 +314,4 @@ function ageGate() {
   gate.showModal();
 }
 
-frame(); paintBag(); route(); ageGate();
+frame(); paintBag(); paintAccount(); route(); ageGate(); auth.start();

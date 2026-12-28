@@ -5,7 +5,7 @@ A static store: plain HTML, CSS and JavaScript, no build step. Pushing to `main`
 | To change | Edit |
 | --- | --- |
 | Products, prices, ingredients | `js/catalog.js` |
-| Payment link, order webhook, offer, business details | `js/config.js` |
+| Payment link, order webhook, accounts, offer, business details | `js/config.js` |
 | Terms, privacy, shipping, refunds, FAQ | `js/pages.js` |
 | Photos | `img/products/<slug>.webp`, 800 x 900 (the serum is `cerulix-serum.webp`) |
 
@@ -26,6 +26,21 @@ Before you announce it:
 - Compare the amount paid with the order before you ship. Prices on a static page can be altered in the browser.
 
 Never put a secret key in these files. Everything here is public.
+
+## Turning on real customer accounts
+
+Accounts run in demo mode until Supabase is connected. Demo accounts live only in the browser that made them, and no email is sent. Guests can always check out without an account.
+
+1. Create a project at supabase.com. In **SQL Editor**, paste all of `supabase/schema.sql` and run it. It creates the address and order tables, and the rules that stop customers seeing each other's data.
+2. In `js/config.js`, under `accounts`, paste the project URL and the **anon** or **publishable** key. Those are safe to publish. Never use the `service_role` or secret key: the site refuses it, but it would already be public.
+3. In Supabase, under **Authentication > URL Configuration**, set the Site URL to your site's address, ending in `/`, and add the same address to Redirect URLs. Password reset links need this.
+4. Under **Authentication**, connect your own email sender (custom SMTP). Supabase's built-in one is only for testing: it sends very few emails, and only to members of your project team.
+5. Set the minimum password length there to 8, to match the sign-up form.
+6. Sign up, reset your password and place a test order yourself. Then check that all of it shows in Supabase.
+
+A customer's order history shows what they submitted. It does not prove they paid. You can change an order's `status` to `paid` or `shipped` in the Supabase table editor, and the customer will see it.
+
+`js/vendor/` holds an unmodified copy of the Supabase library, loaded only once Supabase is connected.
 
 ## Adding a product
 
