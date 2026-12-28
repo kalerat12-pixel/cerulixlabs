@@ -58,3 +58,7 @@ A customer's order history shows what they submitted. It does not prove they pai
 ## Adding a product
 
 Only skincare with `forSale: true`, `ingredients` and `directions` can be ordered. Everything else is a placeholder.
+
+## Owner dashboard
+
+`admin/index.html` only sends the owner on to https://admin.cerulixlabs.com, which has its own sign-in. The dashboard's code is in a separate private repository. Nothing private belongs in this one, because GitHub Pages publishes its files.
