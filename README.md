@@ -35,13 +35,15 @@ The store is at https://cerulixlabs.com. The domain is registered at Vercel, whe
 
 Accounts are real and live in the Supabase project `cerulixlabs`. Guests can always check out without one. The database is set up by `supabase/schema.sql` and `supabase/welcome-email.sql`, and the welcome email is `supabase/functions/welcome-email/index.ts`. Changing those files here does not change Supabase: they have to be run or deployed again.
 
-Still to do in the Supabase dashboard before customers can sign up:
+How it is set up in the Supabase dashboard:
 
-1. **Authentication > URL Configuration.** Set Site URL to `https://cerulixlabs.com/` and add the same address to Redirect URLs. Email links go to the wrong place until this is done.
-2. **Email sender.** `cerulixlabs.com` is verified in Resend. Create an API key at resend.com/api-keys (sending access, this domain only), then turn on custom SMTP under Authentication > Emails > SMTP Settings: sender `hello@cerulixlabs.com`, name `CerulixLabs`, host `smtp.resend.com`, port `465`, username `resend`, password your API key.
-3. **Welcome email.** Under Edge Functions > Secrets add the same key as `RESEND_API_KEY`. The email is sent once, when a customer confirms their address. `WELCOME_FROM` and `SITE_URL` are optional and change the sender or the store address.
-4. Set the minimum password length to 8, to match the sign-up form.
-5. Sign up, reset your password and place a test order yourself.
+- **Authentication > URL Configuration:** Site URL and Redirect URLs are `https://cerulixlabs.com/`. Change both if the store moves.
+- **Authentication > Emails > SMTP Settings:** confirmation and password reset emails go through Resend, from `hello@cerulixlabs.com`. Host `smtp.resend.com`, port `465`, username `resend`, password a Resend API key.
+- **Edge Functions > Secrets:** `RESEND_API_KEY` is the key for the welcome email, which is sent once, when a customer confirms their address. `WELCOME_FROM` and `SITE_URL` are optional and change the sender or the store address.
+
+The two keys are separate. If you delete one in Resend, the emails that use it stop. If you lose one, create another and paste it in the same place.
+
+Set the minimum password length to 8 under Authentication, to match the sign-up form.
 
 Never put the `service_role` key, a secret key or the Resend key in this repository. Everything here is public.
 
