@@ -90,6 +90,9 @@ header nav a:hover,.menu button:hover{color:var(--accent)}header nav>a[aria-curr
 .btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;border-radius:11px;background:var(--deep);color:#fff;font-weight:600;font-size:15px;text-decoration:none;padding:0 18px;transition:background .2s}.btn:hover{background:#4a4039}.btn svg{width:17px;height:17px}.btn:disabled{opacity:.6;cursor:wait}
 .slim{flex:none;width:max-content;min-height:44px}.big{width:100%;min-height:54px;font-size:16px;border-radius:14px}
 .quick{width:46px;border-radius:11px;background:#fff;border:1px solid var(--line);display:grid;place-items:center}.quick:hover{background:var(--t);border-color:var(--c)}
+#results:focus{outline:0}.pager{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:36px}
+.pager button{min-width:44px;height:44px;border-radius:99px;border:1px solid var(--line);background:#fff;font-weight:600;display:grid;place-items:center;transition:border-color .2s}
+.pager button:hover:enabled{border-color:var(--accent)}.pager [aria-current]{background:var(--deep);border-color:var(--deep);color:#fff}.pager button:disabled{opacity:.4;cursor:default}.pager svg{width:18px;height:18px}.pager .prev svg{transform:rotate(180deg)}
 .empty{text-align:center;padding:56px 20px;display:grid;justify-items:center;gap:10px}.empty h3{font-size:24px}.empty .btn{margin-top:8px}
 
 /* product */

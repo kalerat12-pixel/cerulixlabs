@@ -16,7 +16,8 @@ const mark = (light = '') => `<img src="img/logo${light}.svg" width="403" height
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 const view = $('#view');
-const catalog = { q: '', sort: 'featured' };   // survives moving between pages
+const catalog = { q: '', sort: 'featured', page: 1 };   // survives moving between pages
+const PER_PAGE = 12;                                     // products shown at a time
 let wantedSize = null;                                     // set when a size chip is clicked
 
 const say = text => {
@@ -73,20 +74,28 @@ function shop() {
         <label class="sort"><span class="sr">Sort products</span><select id="sort"><option value="featured">Featured</option><option value="name">Name: A to Z</option><option value="up">Price: low to high</option><option value="down">Price: high to low</option></select>${icon('down')}</label></div>
     </div>
     <div class="tabs"><div class="scroll"><button type="button" id="allTab" style="--c:var(--accent)"><i></i>All (${PRODUCTS.length})</button></div><output id="count"></output></div>
-    <div id="results"></div>
+    <div id="results" tabindex="-1"></div>
   </section>`;
   $('#q').value = catalog.q; $('#sort').value = catalog.sort;
   $('#q').oninput = e => { catalog.q = e.target.value; results(); };
   $('#sort').onchange = e => { catalog.sort = e.target.value; results(); };
   $('#filterBtn').onclick = e => { const on = $('#bar').classList.toggle('open'); e.currentTarget.setAttribute('aria-expanded', on); if (on) $('#q').focus(); };
   if (catalog.q || catalog.sort !== 'featured') $('#bar').classList.add('open');
-  results();
+  results(catalog.page);
 }
-function results() {
-  const list = filtered();
+function pager(pages) {
+  if (pages < 2) return '';
+  const now = catalog.page, arrow = (to, label, cls) => `<button type="button" class="${cls}" data-page="${to}" aria-label="${label}" ${to < 1 || to > pages ? 'disabled' : ''}>${icon('right')}</button>`;
+  return `<nav class="pager" aria-label="Product pages">${arrow(now - 1, 'Previous page', 'prev')}${Array.from({ length: pages }, (_, i) => i + 1).map(n =>
+    `<button type="button" data-page="${n}" aria-label="Page ${n}" ${n === now ? 'aria-current="page"' : ''}>${n}</button>`).join('')}${arrow(now + 1, 'Next page', 'next')}</nav>`;
+}
+function results(page = 1) {   // a new search or sort starts again at page 1
+  const list = filtered(), pages = Math.max(1, Math.ceil(list.length / PER_PAGE));
+  catalog.page = Math.min(Math.max(1, page), pages);
+  const from = (catalog.page - 1) * PER_PAGE, shown = list.slice(from, from + PER_PAGE);
   $('#allTab').setAttribute('aria-pressed', !catalog.q.trim());
-  $('#count').textContent = plural(list.length, 'product');
-  $('#results').innerHTML = list.length ? grid(list) : `<div class="empty"><h3>No match for that</h3><p>Try a name such as “Cerulix”, or a cap color such as “sage”.</p><button type="button" class="btn slim" data-clear>Show all products</button></div>`;
+  $('#count').textContent = pages > 1 ? `${from + 1} to ${from + shown.length} of ${list.length} products` : plural(list.length, 'product');
+  $('#results').innerHTML = list.length ? grid(shown) + pager(pages) : `<div class="empty"><h3>No match for that</h3><p>Try a name such as “Cerulix”, or a cap color such as “sage”.</p><button type="button" class="btn slim" data-clear>Show all products</button></div>`;
 }
 
 /* ---------- product page ---------- */
@@ -266,6 +275,10 @@ document.addEventListener('click', e => {
   }
   if (t.dataset.save) say(store.toggleSaved(t.dataset.save) ? 'Saved' : 'Removed from saved');
   if (t.dataset.add && store.add(t.dataset.add, t.dataset.label)) { countVisit('+cart'); openBag(); }
+  if (t.dataset.page) {
+    results(Number(t.dataset.page)); $('#results').focus({ preventScroll: true });
+    $('.shop').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' });
+  }
   if (t.id === 'allTab') { catalog.q = ''; $('#q').value = ''; results(); }
   if ('clear' in t.dataset) { catalog.q = ''; $('#q').value = ''; results(); $('#q').focus(); }
   if (t.dataset.line) store.setQty(t.dataset.line, t.dataset.label, Number(t.dataset.qty));
