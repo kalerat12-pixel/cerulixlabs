@@ -13,11 +13,12 @@ export const CONFIG = {
      orderEmail is set, and no product in the cart is still marked `sample: true` in catalog.js.             */
   checkout: {
     paymentUrl: '',   // hosted payment page, https only. May contain {order}, {total}, {cents} and {email}.
-    webhookUrl: '',   // https address that receives each order as JSON, before the customer goes to pay
+    // Receives each order as JSON before the customer goes to pay. This one emails it to hello@cerulixlabs.com.
+    webhookUrl: 'https://ojxteykteckyzrkfeove.supabase.co/functions/v1/store-mail',
     orderEmail: 'hello@cerulixlabs.com',   // used when there is no webhook, or when the webhook cannot be reached
   },
-  // Contact and wholesale forms. Leave both empty and the forms say that nothing was sent.
-  forms: { webhookUrl: '', email: 'hello@cerulixlabs.com' },
+  // Contact and wholesale forms go straight to hello@cerulixlabs.com. If that fails, the customer is asked to email.
+  forms: { webhookUrl: 'https://ojxteykteckyzrkfeove.supabase.co/functions/v1/store-mail', email: 'hello@cerulixlabs.com' },
 
   /* Customer accounts, in the Supabase project "cerulixlabs". The publishable key is meant to be public.
      Never put the service_role or secret key here. To go back to test accounts kept in your own browser,

@@ -14,7 +14,7 @@ A static store: plain HTML, CSS and JavaScript, no build step. Pushing to `main`
 Checkout is in test mode: nothing is sent and nobody is charged. It goes live when all of these are done.
 
 1. In `js/config.js`, set `checkout.paymentUrl` to your hosted payment page. It can contain `{order}`, `{total}`, `{cents}` and `{email}`.
-2. Set `checkout.webhookUrl`, `checkout.orderEmail`, or both. The webhook gets each order as JSON before the customer pays. It must accept JSON sent from a browser (CORS), so test it first. If it fails, the customer is asked to email the order to `orderEmail`.
+2. Orders are already set to be emailed to `hello@cerulixlabs.com` before the customer pays (`checkout.webhookUrl`). If that fails, the customer is asked to email the order to `checkout.orderEmail`.
 3. In `js/catalog.js`, give the serum its final ingredients and directions, exactly as on the printed label, and delete `sample: true`.
 4. Set your payment page to send customers back to `https://cerulixlabs.com/#order-received`.
 
@@ -24,6 +24,8 @@ Before you announce it:
 - Set `offer.active` to `false` unless you want to give a free serum with every one sold.
 - Place one real order yourself and check that it arrives.
 - Compare the amount paid with the order before you ship. Prices on a static page can be altered in the browser.
+
+Contact forms, wholesale forms and orders are emailed to `hello@cerulixlabs.com` by `supabase/functions/store-mail/index.ts`, with limits in `supabase/store-mail.sql` (each visitor: 5 messages and 10 orders an hour; the whole store: 30 messages and 40 orders a day). Read them at https://resend.com/inboxes. To get a copy somewhere else too, add a secret named `STORE_COPY_TO` in Supabase under Edge Functions > Secrets. Changing the files here does not change Supabase; they have to be deployed again.
 
 Never put a secret key in these files. Everything here is public.
 
