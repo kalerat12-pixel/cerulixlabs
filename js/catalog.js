@@ -41,4 +41,6 @@ export const PRODUCTS = [
   p('fenwick-3', 'Fenwick-3', 'Third draft compound', 'signal', 'clear', W, [['10mg', 48]], 'Fenwick-1 and Fenwick-2 did not make it past the sketchbook.', { pick: true }),
   p('corvane', 'Corvane', 'Swift arc compound', 'kinetic', 'clear', W, [['10mg', 82]], 'A short, quick name for a short, quick curve.'),
   p('lunaveth', 'Lunaveth', 'Moon phase compound', 'rhythm', 'clear', W, [['10mg', 49]], 'Pale powder, pale label, one quiet stripe of mauve.'),
+  p('vespren', 'Vespren', 'Bell hour compound', 'rhythm', 'clear', W, [['10mg', 67]], 'Named for the hour when bells ring and shops close.'),
+  p('moorlight', 'Moorlight', 'Open field compound', 'rhythm', 'clear', W, [['10mg', 72]], 'Some names need room around them, so this label has the most.'),
 ];
