@@ -19,7 +19,7 @@ const rpc = (name: string, token: string) =>
   });
 
 function email(name: string) {
-  const site = env("SITE_URL") || "https://kalerat12-pixel.github.io/cerulixlabs/";
+  const site = env("SITE_URL") || "https://cerulixlabs.com/";
   const first = name.trim().split(/\s+/)[0].slice(0, 40), hi = first ? `Hi ${first},` : "Hi,";
   const text = `${hi}
 

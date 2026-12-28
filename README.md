@@ -16,7 +16,7 @@ Checkout is in test mode: nothing is sent and nobody is charged. It goes live wh
 1. In `js/config.js`, set `checkout.paymentUrl` to your hosted payment page. It can contain `{order}`, `{total}`, `{cents}` and `{email}`.
 2. Set `checkout.webhookUrl`, `checkout.orderEmail`, or both. The webhook gets each order as JSON before the customer pays. It must accept JSON sent from a browser (CORS), so test it first. If it fails, the customer is asked to email the order to `orderEmail`.
 3. In `js/catalog.js`, give the serum its final ingredients and directions, exactly as on the printed label, and delete `sample: true`.
-4. Set your payment page to send customers back to `https://your-domain/#order-received`.
+4. Set your payment page to send customers back to `https://cerulixlabs.com/#order-received`.
 
 Before you announce it:
 
@@ -27,15 +27,19 @@ Before you announce it:
 
 Never put a secret key in these files. Everything here is public.
 
+## Domain
+
+The store is at https://cerulixlabs.com. The domain is registered at Vercel, where its DNS records point to GitHub Pages. The `CNAME` file tells GitHub which domain to use, so don't delete it. **Enforce HTTPS** is under Settings > Pages in this repository.
+
 ## Customer accounts
 
 Accounts are real and live in the Supabase project `cerulixlabs`. Guests can always check out without one. The database is set up by `supabase/schema.sql` and `supabase/welcome-email.sql`, and the welcome email is `supabase/functions/welcome-email/index.ts`. Changing those files here does not change Supabase: they have to be run or deployed again.
 
 Still to do in the Supabase dashboard before customers can sign up:
 
-1. **Authentication > URL Configuration.** Set Site URL to `https://kalerat12-pixel.github.io/cerulixlabs/` and add the same address to Redirect URLs. Email links go to the wrong place until this is done. Change both when you move to your own domain.
-2. **Email sender.** Supabase's built-in one only emails members of your Supabase team. Buy your domain, make an account at resend.com, verify the domain there and create an API key. Then turn on custom SMTP under Authentication > Emails: host `smtp.resend.com`, port `465`, username `resend`, password your API key.
-3. **Welcome email.** Under Edge Functions > Secrets add `RESEND_API_KEY`, `WELCOME_FROM` (for example `CerulixLabs <hello@cerulixlabs.com>`) and `SITE_URL` (your site's address, ending in `/`). It is sent once, when a customer confirms their address.
+1. **Authentication > URL Configuration.** Set Site URL to `https://cerulixlabs.com/` and add the same address to Redirect URLs. Email links go to the wrong place until this is done.
+2. **Email sender.** Supabase's built-in one only emails members of your Supabase team. Make an account at resend.com, verify `cerulixlabs.com` there (its DNS records go in Vercel) and create an API key. Then turn on custom SMTP under Authentication > Emails: host `smtp.resend.com`, port `465`, username `resend`, password your API key.
+3. **Welcome email.** Under Edge Functions > Secrets add `RESEND_API_KEY` and `WELCOME_FROM` (for example `CerulixLabs <hello@cerulixlabs.com>`). `SITE_URL` is only needed if the store moves to another address. It is sent once, when a customer confirms their address.
 4. Set the minimum password length to 8, to match the sign-up form.
 5. Sign up, reset your password and place a test order yourself.
 
