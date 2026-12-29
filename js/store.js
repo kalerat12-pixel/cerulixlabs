@@ -75,7 +75,7 @@ export function summary() {
   return { lines, bottles: sum('qty') + sum('free'), subtotal, discount, percent, code: percent ? entered.code : '', shipping, total: cents(subtotal - discount + shipping), savings: sum('value') };
 }
 
-export const isOfAge = () => read('cerulix.age', 0) >= CONFIG.ageGate.minimum;
-export const confirmAge = () => write('cerulix.age', CONFIG.ageGate.minimum);
+export const isOfAge = () => read('cerulix.age', 0) >= CONFIG.ageGate.minimum && read('cerulix.external', false) === true;   // old enough, and ticked the external use box
+export const confirmAge = () => { write('cerulix.age', CONFIG.ageGate.minimum); write('cerulix.external', true); };
 export const seenNotice = () => read('cerulix.notice', false);
 export const dismissNotice = () => write('cerulix.notice', true);

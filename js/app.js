@@ -324,11 +324,15 @@ auth.subscribe(event => {
 /* ---------- age check ---------- */
 function ageGate() {
   const { active, minimum } = CONFIG.ageGate, gate = $('#gate'); if (!active || store.isOfAge()) return;
-  gate.innerHTML = `<div class="logo">${mark()}</div><h2 id="gateTitle">Are you ${minimum} or older?</h2><p>You must be at least ${minimum} to use this site.</p><div class="yn"><button type="button" class="btn" id="gateYes">Yes, I am ${minimum} or older</button><button type="button" class="btn quiet" id="gateNo">No</button></div>`;
+  gate.innerHTML = `<div class="logo">${mark()}</div><h2 id="gateTitle">Are you ${minimum} or older?</h2><p>You must be at least ${minimum} to use this site.</p><div class="agree"><label><input type="checkbox" id="gateUse" aria-describedby="gateErr"><span>I understand these products are for external use only and are not to be swallowed or injected.</span></label><p class="err" id="gateErr" role="alert"></p></div><div class="yn"><button type="button" class="btn" id="gateYes">Yes, I am ${minimum} or older</button><button type="button" class="btn quiet" id="gateNo">No</button></div>`;
   let passed = false;
   gate.oncancel = e => e.preventDefault();
   gate.onclose = () => { if (!passed) gate.showModal(); };   // Escape cannot skip the question
-  $('#gateYes').onclick = () => { passed = true; store.confirmAge(); gate.close(); };
+  $('#gateUse').onchange = e => { if (e.target.checked) { e.target.removeAttribute('aria-invalid'); $('#gateErr').textContent = ''; } };
+  $('#gateYes').onclick = () => {
+    const use = $('#gateUse'); if (!use.checked) { use.setAttribute('aria-invalid', 'true'); $('#gateErr').textContent = 'Tick the box to come in.'; use.focus(); return; }
+    passed = true; store.confirmAge(); gate.close();
+  };
   $('#gateNo').onclick = () => { gate.innerHTML = `<div class="logo">${mark()}</div><h2 id="gateTitle" tabindex="-1">Sorry, you cannot come in</h2><p>This site is only for people aged ${minimum} or older. You can close this page.</p>`; $('#gateTitle').focus(); };
   gate.showModal();
 }
