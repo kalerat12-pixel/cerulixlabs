@@ -1,8 +1,12 @@
-/* Counts page visits for the owner's dashboard. No cookies, and nothing is kept in the browser.
+/* Counts page visits for the owner's dashboard. Visitors get no cookies, and nothing is kept in their browser.
    It must never get in the way of the store, so every problem is ignored. */
 import { CONFIG } from './config.js?v=3';
 
-const on = CONFIG.visitsUrl && /^(www\.)?cerulixlabs\.com$/.test(location.hostname) && !navigator.globalPrivacyControl && !navigator.webdriver;
+// The owner's dashboard marks the owner's browsers with a cookie. The mark is copied here because some browsers drop the cookie after a week.
+const mine = (() => {
+  try { if (/(^|; )cerulix_mine=1(;|$)/.test(document.cookie)) localStorage.setItem('cerulix.mine', '1'); return localStorage.getItem('cerulix.mine') === '1'; } catch { return false; }
+})();
+const on = !mine && CONFIG.visitsUrl && /^(www\.)?cerulixlabs\.com$/.test(location.hostname) && !navigator.globalPrivacyControl && !navigator.webdriver;
 const source = () => {
   const tagged = new URLSearchParams(location.search).get('utm_source'); if (tagged) return tagged;
   try { const host = new URL(document.referrer).hostname; return /(^|\.)cerulixlabs\.com$/.test(host) ? '' : host; } catch { return ''; }

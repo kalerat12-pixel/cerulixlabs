@@ -32,7 +32,7 @@ Never put a secret key in these files. Everything here is public.
 
 ## Visitor counter
 
-`js/visits.js` tells `supabase/functions/visit/index.ts` which page was opened and which site the visitor came from. There are no cookies. The visitor's network address and browser type are scrambled into a code that changes every day, and the address is not stored. Bots, and browsers that send a Global Privacy Control signal, are not counted. The numbers show in the owner's dashboard, and the privacy page explains it. Its database part is `supabase/orders-visits-agents.sql` in the dashboard's repository. To switch it off, set `visitsUrl` to `''` in `js/config.js` and remove "How we count visits" from `js/pages.js`.
+`js/visits.js` tells `supabase/functions/visit/index.ts` which page was opened and which site the visitor came from. Visitors get no cookies. Browsers the owner has signed in to the dashboard with are not counted. The visitor's network address and browser type are scrambled into a code that changes every day, and the address is not stored. Bots, and browsers that send a Global Privacy Control signal, are not counted. The numbers show in the owner's dashboard, and the privacy page explains it. Its database part is `supabase/orders-visits-agents.sql` in the dashboard's repository. To switch it off, set `visitsUrl` to `''` in `js/config.js` and remove "How we count visits" from `js/pages.js`.
 
 ## Domain
 
